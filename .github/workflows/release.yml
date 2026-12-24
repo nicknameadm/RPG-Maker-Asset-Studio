@@ -47,10 +47,17 @@ jobs:
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
             throw "Missing single-file EXE: $exe"
           }
-          $asset = "RPG Maker 资源工坊.exe"
+          $staging = Join-Path $env:RUNNER_TEMP "release-asset"
+          New-Item -ItemType Directory -Force -Path $staging | Out-Null
+          $asset = Join-Path $staging "RPG-Maker-Asset-Studio-$tag-windows-x64.exe"
+          Copy-Item -LiteralPath $exe -Destination $asset -Force
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $exe --clobber
+            $existing = gh release view $tag --json assets --jq '.assets[].name'
+            foreach ($name in $existing) {
+              if ($name) { gh release delete-asset $tag $name --yes }
+            }
+            gh release upload $tag $asset --clobber
           } else {
-            gh release create $tag $exe --title "RPG Maker 资源工坊 $tag" --generate-notes --latest
+            gh release create $tag $asset --title "RPG Maker 资源工坊 $tag" --generate-notes --latest
           }
