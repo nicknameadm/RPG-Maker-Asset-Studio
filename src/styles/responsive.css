@@ -1,0 +1,306 @@
+/* ---------- 响应式：始终保持左右两栏，不产生整页滚动 ---------- */
+
+@media (max-width: 900px) {
+  main {
+    padding-left: clamp(12px, 1.8vw, 18px);
+    padding-right: clamp(12px, 1.8vw, 18px);
+  }
+
+  .workspace {
+    grid-template-columns: clamp(264px, 34.5vw, 300px) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .control-panel {
+    padding: 15px;
+    gap: 12px;
+  }
+
+  .queue-header {
+    padding: 14px 14px 10px;
+  }
+
+  .overview {
+    margin-left: 14px;
+    margin-right: 14px;
+    margin-bottom: 10px;
+  }
+
+  .queues {
+    padding-left: 14px;
+    padding-right: 7px;
+  }
+
+  .empty-steps {
+    gap: 6px;
+  }
+}
+
+@media (max-height: 700px) {
+  main {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    gap: 10px;
+  }
+
+  .app-header {
+    min-height: 34px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .brand h1 {
+    font-size: 17px;
+  }
+
+  .subtitle {
+    font-size: 11px;
+  }
+
+  .control-panel {
+    padding-top: 14px;
+    padding-bottom: 14px;
+    gap: 10px;
+  }
+
+  .field-group {
+    gap: 6px;
+  }
+
+  .mode-tabs button {
+    height: 48px;
+  }
+
+  .input-shell {
+    height: 40px;
+  }
+
+  .choice-group button {
+    height: 34px;
+  }
+
+  .choice-group .engine-choice {
+    height: 38px;
+  }
+
+  .mode-description {
+    padding: 7px 10px;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+
+  .source-area {
+    gap: 9px;
+  }
+
+  .drop-zone {
+    min-height: 86px;
+    padding: 10px;
+  }
+
+  .add-actions .btn {
+    height: 36px;
+  }
+
+  .queue-header {
+    padding-top: 12px;
+    padding-bottom: 9px;
+  }
+
+  .overview {
+    padding: 9px 12px 10px;
+    margin-bottom: 10px;
+  }
+
+  .queue-card {
+    padding: 11px 12px 10px;
+  }
+
+  .queue-footer {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+}
+
+@media (max-height: 660px) {
+  main {
+    padding-top: 10px;
+    padding-bottom: 11px;
+    gap: 9px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .language-button {
+    height: 32px;
+  }
+
+  .mode-description,
+  .field-hint,
+  .queue-hint {
+    display: none;
+  }
+
+  .control-panel {
+    padding: 12px;
+    gap: 9px;
+  }
+
+  .field-group {
+    gap: 5px;
+  }
+
+  .label-row {
+    min-height: 23px;
+  }
+
+  .mode-tabs {
+    gap: 3px;
+    padding: 3px;
+    border-radius: 12px;
+  }
+
+  .mode-tabs button {
+    height: 44px;
+    flex-direction: row;
+    gap: 6px;
+    border-radius: 9px;
+  }
+
+  .choice-group {
+    gap: 3px;
+    padding: 3px;
+    border-radius: 11px;
+  }
+
+  .choice-group button {
+    height: 32px;
+    border-radius: 8px;
+  }
+
+  .choice-group .engine-choice {
+    height: 36px;
+  }
+
+  .input-shell {
+    height: 38px;
+    border-radius: 10px;
+  }
+
+  .source-area {
+    gap: 8px;
+  }
+
+  .drop-zone {
+    min-height: 72px;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+
+  .drop-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .add-actions {
+    gap: 7px;
+  }
+
+  .add-actions .btn {
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .queue-header {
+    padding: 11px 13px 8px;
+  }
+
+  .global-actions .btn-sm,
+  .queue-toolbar .btn-sm {
+    height: 30px;
+  }
+
+  .overview {
+    margin-left: 13px;
+    margin-right: 13px;
+    margin-bottom: 8px;
+    padding: 8px 11px 9px;
+    border-radius: 11px;
+  }
+
+  .overview-row {
+    margin-bottom: 6px;
+  }
+
+  .queues {
+    gap: 8px;
+    padding: 2px 7px 10px 13px;
+  }
+
+  .queue-card {
+    padding: 10px 11px 9px;
+    border-radius: 12px;
+  }
+
+  .queue-card-actions .btn-sm {
+    height: 28px;
+  }
+
+  .icon-button {
+    width: 28px;
+    height: 28px;
+  }
+
+  .queue-meta {
+    margin-top: 7px;
+  }
+
+  .progress-row {
+    margin-top: 8px;
+  }
+
+  .empty {
+    padding: 12px 16px 22px;
+  }
+
+  .empty-art {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 10px;
+    border-radius: 18px;
+  }
+
+  .empty-art::before {
+    inset: -7px;
+    border-radius: 22px;
+  }
+
+  .empty p {
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .empty-steps {
+    margin-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

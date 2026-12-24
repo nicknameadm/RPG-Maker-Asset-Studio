@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+test('前端项目把队列控制交给 Rust command，而不是在组件中复制状态规则', async () => {
+  const fs = await import('node:fs/promises');
+  const source = await fs.readFile(new URL('../src/api.ts', import.meta.url), 'utf8');
+  const queueCard = await fs.readFile(new URL('../src/components/QueueCard.tsx', import.meta.url), 'utf8');
+  const engine = await fs.readFile(new URL('../src/hooks/useEngine.ts', import.meta.url), 'utf8');
+  const dragDrop = await fs.readFile(new URL('../src/hooks/useDragDrop.ts', import.meta.url), 'utf8');
+  assert.match(source, /pause_queue/);
+  assert.match(source, /globalStart/);
+  assert.match(source, /queue-progress/);
+  assert.match(source, /engine-state/);
+  assert.match(source, /globalResume/);
+  assert.match(source, /clear_queues/);
+  assert.match(source, /targetVersion: TargetVersion/);
+  assert.match(source, /fileScope: FileScope; key: string; hasKey: boolean; keyProvided: boolean; outputPath: string \| null/);
+  assert.match(queueCard, /queue\.mode === 'encrypt'/);
+  assert.match(queueCard, /queue\.targetVersion\.toUpperCase\(\)/);
+  assert.match(queueCard, /queue\.hasKey \? t\.keyAvailable : t\.keyMissing/);
+  assert.match(queueCard, /setKeyValue\(queue\.key\)/);
+  assert.match(queueCard, /queue\.fileScope === 'all'/);
+  assert.match(queueCard, /queue\.outputPath/);
+  assert.match(queueCard, /onPickOutput/);
+  assert.match(queueCard, /onEditKey/);
+  assert.match(source, /update_queue_settings/);
+  assert.match(source, /set_output_path/);
+  assert.match(engine, /addSources/);
+  assert.match(engine, /api\.state\(\)/);
+  assert.match(engine, /api\.onEngineState/);
+  assert.match(engine, /api\.clearQueues\(\)/);
+  assert.match(dragDrop, /onDragDropEvent/);
+});

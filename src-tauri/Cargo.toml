@@ -1,0 +1,33 @@
+[package]
+name = "rpgmaker-workshop"
+version = "1.0.0"
+description = "RPG Maker 资源工坊 — RPG Maker MV/MZ 资源解密、加密与恢复"
+authors = ["外号网管"]
+edition = "2024"
+
+[lib]
+name = "rpgmaker_workshop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.1", features = [] }
+tauri-plugin-dialog = "2.9.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.145"
+walkdir = "3.1.1"
+zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
+hex = "0.4.3"
+
+[dev-dependencies]
+tempfile = "3.23.0"
+
+# See https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
