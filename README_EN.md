@@ -14,7 +14,7 @@ Tauri 2 · Rust · React · TypeScript
 
 ## Introduction
 
-**RPG Maker Asset Studio** is a desktop tool for RPG Maker MV / MZ that **decrypts and encrypts** PNG, OGG, and M4A game assets. Encrypted PNGs can also be restored without a key through the decrypt mode.
+**RPG Maker Asset Studio** is a desktop tool for RPG Maker MV / MZ that **decrypts and encrypts** PNG, OGG, and M4A game assets. In Decrypt mode, an encrypted PNG can also have its standard PNG header restored without a key.
 
 This project uses the algorithm and asset-processing capabilities of [RPG-Maker-MV-Decrypter-NeutralinoJS](https://github.com/nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS), developed by its author (外号网管 / nicknameadm), and implements the current desktop application with **Tauri 2 + Rust + React + TypeScript**. Rust handles file I/O, format conversion, key detection, and queue scheduling, while React renders the interface. Releases ship as a single executable without an installer.
 
@@ -38,10 +38,10 @@ This project uses the algorithm and asset-processing capabilities of [RPG-Maker-
 
 | Mode | Input | Output | Notes |
 | --- | --- | --- | --- |
-| **Decrypt** | `.rpgmvp` / `.png_`, `.rpgmvo` / `.ogg_`, `.rpgmvm` / `.m4a_`, plus plain `.png` / `.ogg` / `.m4a` | Standard `.png` / `.ogg` / `.m4a` | Encrypted assets are restored to standard formats; plain assets are copied as-is and need no key |
-| **Restore** | `.rpgmvp` / `.png_` | Standard `.png` | Restores the standard PNG header without a key |
+| **Decrypt** | `.rpgmvp` / `.png_`, `.rpgmvo` / `.ogg_`, `.rpgmvm` / `.m4a_` | Standard `.png` / `.ogg` / `.m4a` | Processes only encrypted assets by default; with “All files”, plain assets are copied as streams. Leaving the key empty while decrypting a PNG restores the standard PNG header without a key; audio decryption requires a key |
 | **Encrypt** | `.png`, `.ogg`, `.m4a` | MV: `.rpgmvp` / `.rpgmvo` / `.rpgmvm`<br>MZ: `.png_` / `.ogg_` / `.m4a_` | Requires a key; choose target engine MV or MZ |
 
+- The UI offers only two processing modes: **Decrypt** and **Encrypt**. The former Restore mode has been merged into Decrypt mode: when decrypting an encrypted PNG with an empty key, the first 32-byte encrypted header is replaced directly with the standard PNG header. Other encrypted assets (audio) still require a key.
 - Supports both RPG Maker MV and MZ extension mappings (`.rpgmvp` / `.rpgmvo` / `.rpgmvm` and `.png_` / `.ogg_` / `.m4a_`).
 - No image previews or thumbnails are generated during processing; results are written directly to the destination folder or ZIP.
 
@@ -85,7 +85,7 @@ This project uses the algorithm and asset-processing capabilities of [RPG-Maker-
 
 ## Quick start
 
-1. Choose **Decrypt** or **Encrypt**. In Decrypt mode, PNG files can also have their standard header restored without a key; decrypting audio and all encryption operations require a key.
+1. Choose **Decrypt** or **Encrypt**. In Decrypt mode, an encrypted PNG can have its standard header restored without a key by leaving the key empty; decrypting audio and all encryption operations require a key.
 2. Enter a known key, or click **Detect System.json** and pick a file to load it automatically.
 3. Choose **Folder** or **ZIP** output. In Encrypt mode, also choose the target engine: **MV** or **MZ**.
 4. Click **Add folder**, **Add files**, or drag game folders / asset files directly into the window.

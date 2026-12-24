@@ -14,7 +14,7 @@ Tauri 2 · Rust · React · TypeScript
 
 ## 简介
 
-**RPG Maker 资源工坊** 是一个面向 RPG Maker MV / MZ 的桌面资源处理工具，用于**解密、加密和恢复**游戏中的 PNG、OGG、M4A 资源。
+**RPG Maker 资源工坊** 是一个面向 RPG Maker MV / MZ 的桌面资源处理工具，用于**解密和加密**游戏中的 PNG、OGG、M4A 资源；解密 PNG 时还支持无密钥恢复标准 PNG 文件头。
 
 本项目由作者（外号网管 / nicknameadm）基于 [nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS](https://github.com/nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS) 的算法与资源处理能力，使用 **Tauri 2 + Rust + React + TypeScript** 实现：Rust 负责文件读写、格式转换、密钥检测和队列调度，React 负责界面呈现；发布形态为无需安装程序的单文件 EXE。
 
@@ -34,14 +34,14 @@ Tauri 2 · Rust · React · TypeScript
 
 ## 功能特性
 
-### 三种处理模式
+### 两种处理模式
 
 | 模式 | 输入 | 输出 | 说明 |
 | --- | --- | --- | --- |
-| **解密** | `.rpgmvp` / `.png_`、`.rpgmvo` / `.ogg_`、`.rpgmvm` / `.m4a_` | 标准 `.png` / `.ogg` / `.m4a` | 默认只处理加密资源；选择“处理所有文件”后，普通资源以流式方式原样复制 |
+| **解密** | `.rpgmvp` / `.png_`、`.rpgmvo` / `.ogg_`、`.rpgmvm` / `.m4a_` | 标准 `.png` / `.ogg` / `.m4a` | 默认只处理加密资源；选择“处理所有文件”后，普通资源以流式方式原样复制。解密 PNG 时密钥留空可无密钥恢复标准 PNG 头，音频解密需要密钥 |
 | **加密** | `.png`、`.ogg`、`.m4a` | MV：`.rpgmvp` / `.rpgmvo` / `.rpgmvm`<br>MZ：`.png_` / `.ogg_` / `.m4a_` | 需要密钥；可选目标引擎 MV 或 MZ |
-| **恢复** | `.rpgmvp` / `.png_` | 标准 `.png` | 无需密钥；将前 32 字节加密头替换为标准 PNG 文件头 |
 
+- 界面仅提供“解密”和“加密”两种处理模式；原“恢复”模式已合并进“解密”模式：解密加密 PNG 时将密钥留空，程序会直接将前 32 字节加密头替换为标准 PNG 文件头，无需密钥。其余加密资源（音频）仍需密钥。
 - 支持 RPG Maker MV 与 MZ 的扩展名映射（`.rpgmvp` / `.rpgmvo` / `.rpgmvm` 与 `.png_` / `.ogg_` / `.m4a_`）。
 - 处理过程中不生成图片预览或缩略图，结果直接写入目标文件夹或 ZIP。
 - 左侧可选择“仅处理加密文件”或“处理所有文件”；全文件模式会并发流式复制普通文件。
@@ -86,7 +86,7 @@ Tauri 2 · Rust · React · TypeScript
 
 ## 快速上手
 
-1. 在左侧选择处理模式：**解密**或**加密**。解密 PNG 时可留空密钥以无密钥恢复标准 PNG 头；解密音频及加密资源必需密钥。
+1. 在左侧选择处理模式：**解密**或**加密**。解密 PNG 时可留空密钥以无密钥恢复标准 PNG 头；解密音频以及加密操作必需密钥。
 2. 如已知密钥可直接填写，或点击“检测 System.json”选择文件自动读取。
 3. 选择输出模式：**文件夹**或 **ZIP**；加密时选择目标引擎 **MV** 或 **MZ**。
 4. 点击“添加文件夹”“添加文件”，或直接把游戏目录 / 资源文件拖入窗口。
