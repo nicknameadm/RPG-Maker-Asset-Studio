@@ -14,47 +14,41 @@ interface AppHeaderProps {
   onToggleLanguage: () => void;
 }
 
-export function AppHeader({
-  title,
-  subtitle,
-  themePreference,
-  themeLabel,
-  themeButton,
-  themeHint,
-  onCycleTheme,
-  langButton,
-  langSwitch,
-  onToggleLanguage,
-}: AppHeaderProps) {
+function themeIcon(preference: ThemePreference) {
+  if (preference === 'system') return 'monitor' as const;
+  return preference === 'dark' ? 'moon' as const : 'sun' as const;
+}
+
+export function AppHeader(props: AppHeaderProps) {
   return (
-    <header className="app-header">
-      <div className="brand">
-        <span className="brand-mark" aria-hidden="true"><Icon name="gem" size={20} /></span>
-        <div className="brand-copy">
-          <h1>{title}</h1>
-          <p className="subtitle">{subtitle}</p>
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><Icon name="gem" size={20} /></span>
+        <div class="brand-copy">
+          <h1>{props.title}</h1>
+          <p class="subtitle">{props.subtitle}</p>
         </div>
       </div>
-      <div className="header-actions">
+      <div class="header-actions">
         <button
           type="button"
-          className="language-button"
-          onClick={onCycleTheme}
-          aria-label={`${themeButton}: ${themeLabel}`}
-          title={`${themeButton} · ${themeHint}`}
+          class="language-button"
+          onClick={() => props.onCycleTheme()}
+          aria-label={`${props.themeButton}: ${props.themeLabel}`}
+          title={`${props.themeButton} · ${props.themeHint}`}
         >
-          <Icon name={themePreference === 'system' ? 'monitor' : themePreference === 'dark' ? 'moon' : 'sun'} size={15} />
-          <span>{themeLabel}</span>
+          <Icon name={themeIcon(props.themePreference)} size={15} />
+          <span>{props.themeLabel}</span>
         </button>
         <button
           type="button"
-          className="language-button"
-          onClick={onToggleLanguage}
-          aria-label={langSwitch}
-          title={langSwitch}
+          class="language-button"
+          onClick={() => props.onToggleLanguage()}
+          aria-label={props.langSwitch}
+          title={props.langSwitch}
         >
           <Icon name="globe" size={15} />
-          <span>{langButton}</span>
+          <span>{props.langButton}</span>
         </button>
       </div>
     </header>

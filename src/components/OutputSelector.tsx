@@ -10,27 +10,26 @@ interface OutputSelectorProps {
   onChange: (mode: OutputMode) => void;
 }
 
-export function OutputSelector({ t, outputMode, onChange }: OutputSelectorProps) {
+export function OutputSelector(props: OutputSelectorProps) {
   return (
-    <div className="field-group">
-      <span className="field-label" id="output-label">{t.output}</span>
-      <div className="choice-group" role="radiogroup" aria-labelledby="output-label" onKeyDown={handleChoiceKeyDown}>
+    <div class="field-group">
+      <span class="field-label" id="output-label">{props.t.output}</span>
+      <div class="choice-group" role="radiogroup" aria-labelledby="output-label" onKeyDown={(event) => handleChoiceKeyDown(event)}>
         {OUTPUTS.map((item) => (
           <button
-            key={item.id}
             type="button"
             role="radio"
-            aria-checked={outputMode === item.id}
-            tabIndex={outputMode === item.id ? 0 : -1}
-            className={outputMode === item.id ? 'active' : ''}
-            onClick={() => onChange(item.id)}
+            aria-checked={props.outputMode === item.id ? 'true' : 'false'}
+            tabindex={props.outputMode === item.id ? 0 : -1}
+            class={props.outputMode === item.id ? 'active' : ''}
+            onClick={() => props.onChange(item.id)}
           >
             <Icon name={item.icon} size={15} />
-            <span>{t[item.label]}</span>
+            <span>{props.t[item.label]}</span>
           </button>
         ))}
       </div>
-      <p className="field-hint">{t.outputHint}</p>
+      <p class="field-hint">{props.t.outputHint}</p>
     </div>
   );
 }

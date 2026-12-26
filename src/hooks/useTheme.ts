@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { createEffect, createMemo, createSignal, onSettled } from 'solid-js';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type EffectiveTheme = 'light' | 'dark';
@@ -40,7 +40,7 @@ function nextPreference(current: ThemePreference, systemDark: boolean): ThemePre
   return systemDark ? 'system' : 'light';
 }
 
-/** Applies a previously saved explicit theme before React renders, avoiding a flash of the wrong palette. */
+/** Applies a previously saved explicit theme before Solid renders, avoiding a flash of the wrong palette. */
 export function applyStoredTheme(): void {
   const preference = readPreference();
   if (preference === 'system') document.documentElement.removeAttribute('data-theme');
@@ -48,32 +48,36 @@ export function applyStoredTheme(): void {
 }
 
 export function useTheme() {
-  const [preference, setPreference] = useState<ThemePreference>(readPreference);
-  const [systemDark, setSystemDark] = useState<boolean>(systemPrefersDark);
+  const [preference, setPreference] = createSignal<ThemePreference>(readPreference());
+  const [systemDark, setSystemDark] = createSignal<boolean>(systemPrefersDark());
 
-  useEffect(() => {
+  onSettled(() => {
     if (typeof window.matchMedia !== 'function') return;
     const media = window.matchMedia(DARK_QUERY);
     const handleChange = (event: MediaQueryListEvent) => setSystemDark(event.matches);
     media.addEventListener('change', handleChange);
     return () => media.removeEventListener('change', handleChange);
-  }, []);
+  });
 
-  useEffect(() => {
-    const root = document.documentElement;
-    if (preference === 'system') root.removeAttribute('data-theme');
-    else root.dataset.theme = preference;
-  }, [preference]);
+  createEffect(
+    () => preference(),
+    (current) => {
+      const root = document.documentElement;
+      if (current === 'system') root.removeAttribute('data-theme');
+      else root.dataset.theme = current;
+    },
+  );
 
-  const theme: EffectiveTheme = preference === 'system'
-    ? (systemDark ? 'dark' : 'light')
-    : preference;
+  const theme = createMemo<EffectiveTheme>(() => {
+    const current = preference();
+    return current === 'system' ? (systemDark() ? 'dark' : 'light') : current;
+  });
 
-  const cycleTheme = useCallback(() => {
-    const next = nextPreference(preference, systemDark);
+  const cycleTheme = () => {
+    const next = nextPreference(preference(), systemDark());
     persistPreference(next);
     setPreference(next);
-  }, [preference, systemDark]);
+  };
 
   return { preference, theme, cycleTheme };
 }

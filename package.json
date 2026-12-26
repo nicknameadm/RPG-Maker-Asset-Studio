@@ -1,9 +1,9 @@
 {
   "name": "rpgmaker-workshop",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
-  "description": "RPG Maker 资源工坊 — RPG Maker MV/MZ 资源解密、加密与恢复（Tauri 2）",
+  "description": "RPG Maker 资源工坊 — RPG Maker MV/MZ 资源解密、加密与恢复（Tauri 2 + Solid 2）",
   "homepage": "https://github.com/nicknameadm/RPG-Maker-Asset-Studio#readme",
   "repository": {
     "type": "git",
@@ -24,16 +24,15 @@
     "test:rust:fixture": "cargo test --manifest-path src-tauri/Cargo.toml --lib -- --ignored external_game_ --nocapture"
   },
   "dependencies": {
+    "@solidjs/web": "2.0.6",
     "@tauri-apps/api": "2.13.0",
     "@tauri-apps/plugin-dialog": "2.9.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "solid-js": "2.0.6"
   },
   "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
     "@tauri-apps/cli": "2.13.1",
-    "@types/react": "19.3.4",
-    "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.4.0",
+    "@types/node": "26.6.12",
     "typescript": "7.1.2",
     "vite": "8.4.6"
   }

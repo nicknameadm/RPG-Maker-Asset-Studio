@@ -4,7 +4,7 @@
 
 **A desktop tool for decrypting and encrypting RPG Maker MV / MZ assets**
 
-Tauri 2 · Rust · React · TypeScript
+Tauri 2 · Rust · Solid · TypeScript
 
 [English](README_EN.md) | [简体中文](README_ZH.md)
 
@@ -20,7 +20,7 @@ A desktop tool for RPG Maker MV / MZ that **decrypts and encrypts** PNG, OGG, an
 - Everything runs locally; game assets and keys never leave your machine.
 - For lawful uses only (learning, backups, localization, porting, asset migration). Respect game licenses and the law; don't redistribute assets you don't own.
 
-Technically, this project was rewritten by its author (外号网管 / nicknameadm) with **Tauri 2 + Rust + React + TypeScript**: Rust handles file I/O, format conversion, key detection, and queue scheduling; React renders the UI. The algorithms come from the author's earlier [RPG-Maker-MV-Decrypter-NeutralinoJS](https://github.com/nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS) project — see [origins and credits](#project-origins-and-acknowledgements).
+Technically, this project is built by its author (外号网管 / nicknameadm) with **Tauri 2 + Rust + Solid + TypeScript**: Rust handles file I/O, format conversion, key detection, and queue scheduling; Solid renders the UI and updates only the parts of the interface that actually change, thanks to fine-grained reactivity. The algorithms come from the author's earlier [RPG-Maker-MV-Decrypter-NeutralinoJS](https://github.com/nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS) project — see [origins and credits](#project-origins-and-acknowledgements).
 
 ## Screenshots
 
@@ -37,7 +37,7 @@ Technically, this project was rewritten by its author (外号网管 / nicknamead
 | **Decrypt** | `.rpgmvp` / `.png_`, `.rpgmvo` / `.ogg_`, `.rpgmvm` / `.m4a_` | Standard `.png` / `.ogg` / `.m4a` | Only encrypted files by default (plain files can be stream-copied optionally). Leave the key empty to restore a PNG header without a key; audio needs a key |
 | **Encrypt** | `.png`, `.ogg`, `.m4a` | MV: `.rpgmvp` / `.rpgmvo` / `.rpgmvm`<br>MZ: `.png_` / `.ogg_` / `.m4a_` | Needs a key; target engine MV or MZ |
 
-- The old "Restore" mode is merged into Decrypt: decrypt a PNG with an empty key and the first 16 bytes of the encrypted header are replaced with the standard PNG header — no key needed. Audio still requires a key.
+- Decrypting a PNG with an empty key replaces the first 16 bytes of the encrypted header with the standard PNG header — no key needed. Audio decryption still requires a key.
 - No previews are generated during processing; results go straight into the destination folder or ZIP, which keeps things fast and memory-light.
 
 ### Key detection
@@ -63,7 +63,7 @@ Without a key: with the ALL-files scope, plain files are still copied and encryp
 ### Output and reliability
 
 - Two output modes: **Folder** (keeps directory structure) and **ZIP** (written incrementally, finalized only when everything succeeds).
-- New output files are streamed straight to their destination path (no per-file temp file plus rename). If the destination already exists, the output is written to an `.incomplete` temp file next to it and renamed over it on success — a failure never leaves half a file behind or damages an existing file.
+- New output files are streamed straight to their destination path. If the destination already exists, the output is written to an `.incomplete` temp file next to it and renamed over it on success — a failure never leaves half a file behind or damages an existing file.
 - Streaming I/O with bounded buffers: no asset is ever loaded into memory whole.
 - Input files are read-only, and one failed file never blocks the rest.
 
@@ -95,13 +95,13 @@ linfen0/RPG-Maker-MV-Decrypter-Remaster (community enhanced edition)
 nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS (author's NeutralinoJS desktop project, discontinued)
         │
         ▼
-RPG Maker Asset Studio (this project, rewritten with React + Tauri 2)
+RPG Maker Asset Studio (this project, Solid + Tauri 2)
 ```
 
 - **[Petschko/RPG-Maker-MV-Decrypter](https://github.com/Petschko/RPG-Maker-MV-Decrypter)**: created by Peter Dragicevic in 2016 — the starting point of all algorithms here.
 - **[linfen0/RPG-Maker-MV-Decrypter-Remaster](https://github.com/linfen0/RPG-Maker-MV-Decrypter-Remaster)**: the community enhanced edition.
 - **[RPG-Maker-MV-Decrypter-NeutralinoJS](https://github.com/nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS)**: the author's own previous project, discontinued due to NeutralinoJS performance limits — the direct predecessor of this app.
-- Also thanks to the maintainers of **Tauri, Rust, React, TypeScript, Vite** and `tauri-plugin-dialog`, `zip-rs`, `walkdir`, `serde`, `hex`, `tempfile`, and other open-source projects.
+- Also thanks to the maintainers of **Tauri, Rust, Solid, TypeScript, Vite** and `tauri-plugin-dialog`, `zip-rs`, `walkdir`, `serde`, `hex`, `tempfile`, and other open-source projects.
 
 This is an independent community derivative, not an official release by Petschko or linfen0; upstream algorithm work is not claimed as original here. All sources and dependencies remain under their own licenses.
 
@@ -145,10 +145,10 @@ It's a single portable file, but the target machine needs WebView2 Runtime. The 
 ```text
 RPG Maker Asset Studio/
 ├─ *.bat / scripts/           Five thin launchers and their PowerShell scripts
-├─ src/                       React + TypeScript frontend
+├─ src/                       Solid + TypeScript frontend
 │  ├─ App.tsx                 Page composition
 │  ├─ api.ts                  Tauri command / event wrappers
-│  ├─ components/ hooks/ lib/ UI components, state hooks, snapshot merging, dialogs, progress
+│  ├─ components/ hooks/ lib/ UI components, reactive state, snapshot merging, dialogs, progress
 │  └─ styles/                 Styles
 ├─ src-tauri/                 Tauri 2 / Rust backend
 │  ├─ src/commands.rs         Tauri commands and progress events
@@ -164,22 +164,7 @@ RPG Maker Asset Studio/
 └─ docs/                      Release notes, architecture and queue rules (Chinese)
 ```
 
-Architecture in one sentence: the frontend sends commands, subscribes to snapshots and incremental progress events, and merges them locally; queue rules, scheduling, and concurrency control live entirely in the Rust backend.
-
-```mermaid
-flowchart LR
-    UI["React UI"] -->|"Tauri invoke"| CMD["Rust commands"]
-    CMD --> ENGINE["Queue state engine.rs"]
-    CMD --> SCHED["Global scheduling scheduler.rs"]
-    SCHED --> WORKER["Queue execution worker.rs"]
-    WORKER --> POOLS["Global worker pool pools.rs"]
-    POOLS --> PROC["File pipeline processing/"]
-    PROC --> OUT[("Output folder / ZIP")]
-    WORKER -->|"queue-progress incremental events"| UI
-    CMD -->|"engine-state snapshot events"| UI
-```
-
-More details in [Architecture and queue rules](docs/架构与队列规则.md) and [Release notes](docs/发布说明.md) (both in Chinese).
+Module responsibilities, frontend/backend split, frontend reactivity design, and queue rules are documented in [Architecture and queue rules](docs/架构与队列规则.md) (Chinese); release format in [Release notes](docs/发布说明.md) (Chinese) and version history in [CHANGELOG](CHANGELOG.md).
 
 ## Contributing
 

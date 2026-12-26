@@ -1,3 +1,4 @@
+import { createMemo } from 'solid-js';
 import type { Copy } from '../i18n';
 import type { ProgressSummary } from '../lib/progress';
 
@@ -6,26 +7,27 @@ interface QueueOverviewProps {
   summary: ProgressSummary;
 }
 
-export function QueueOverview({ t, summary }: QueueOverviewProps) {
-  const { processed, total, overallPercent, hasRunning } = summary;
+export function QueueOverview(props: QueueOverviewProps) {
+  // 进度数字和进度条宽度由独立的细粒度绑定消费：任何队列的进度变化只更新这里的几个属性。
+  const percent = createMemo(() => props.summary.overallPercent);
   return (
-    <div className="overview">
-      <div className="overview-row">
-        <span className="overview-label">{t.overall}</span>
-        <span className="overview-numbers">
-          <strong>{overallPercent}%</strong>
-          <span>{processed} / {total} {t.files}</span>
+    <div class="overview">
+      <div class="overview-row">
+        <span class="overview-label">{props.t.overall}</span>
+        <span class="overview-numbers">
+          <strong>{percent()}%</strong>
+          <span>{props.summary.processed} / {props.summary.total} {props.t.files}</span>
         </span>
       </div>
       <div
-        className={`overview-bar${hasRunning ? ' is-active' : ''}`}
+        class={props.summary.hasRunning ? 'overview-bar is-active' : 'overview-bar'}
         role="progressbar"
-        aria-label={t.overall}
+        aria-label={props.t.overall}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={overallPercent}
+        aria-valuenow={percent()}
       >
-        <i style={{ width: `${overallPercent}%` }} />
+        <i style={{ width: `${percent()}%` }} />
       </div>
     </div>
   );

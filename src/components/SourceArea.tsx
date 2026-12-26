@@ -8,29 +8,29 @@ interface SourceAreaProps {
   onPickFiles: () => void;
 }
 
-export function SourceArea({ t, dragging, onPickFolder, onPickFiles }: SourceAreaProps) {
+export function SourceArea(props: SourceAreaProps) {
   return (
-    <div className="source-area">
+    <div class="source-area">
       <button
         type="button"
-        className={`drop-zone${dragging ? ' dragging' : ''}`}
-        onClick={onPickFolder}
-        title={t.dropSub}
+        class={`drop-zone${props.dragging ? ' dragging' : ''}`}
+        onClick={() => props.onPickFolder()}
+        title={props.t.dropSub}
       >
-        <span className="drop-icon"><Icon name={dragging ? 'check' : 'download'} size={21} /></span>
-        <span className="drop-copy">
-          <strong>{dragging ? t.dropActive : t.dropTitle}</strong>
-          <small>{dragging ? t.dropActiveSub : t.dropSub}</small>
+        <span class="drop-icon"><Icon name={props.dragging ? 'check' : 'download'} size={21} /></span>
+        <span class="drop-copy">
+          <strong>{props.dragging ? props.t.dropActive : props.t.dropTitle}</strong>
+          <small>{props.dragging ? props.t.dropActiveSub : props.t.dropSub}</small>
         </span>
       </button>
-      <div className="add-actions">
-        <button type="button" className="btn btn-primary" onClick={onPickFolder}>
+      <div class="add-actions">
+        <button type="button" class="btn btn-primary" onClick={() => props.onPickFolder()}>
           <Icon name="folderPlus" size={16} />
-          <span>{t.addFolder}</span>
+          <span>{props.t.addFolder}</span>
         </button>
-        <button type="button" className="btn btn-outline" onClick={onPickFiles}>
+        <button type="button" class="btn btn-outline" onClick={() => props.onPickFiles()}>
           <Icon name="filePlus" size={16} />
-          <span>{t.addFiles}</span>
+          <span>{props.t.addFiles}</span>
         </button>
       </div>
     </div>

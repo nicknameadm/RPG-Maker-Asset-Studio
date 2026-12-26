@@ -1,3 +1,15 @@
+# v1.2.0
+
+## 前端 UI 使用 Solid 重写
+
+- 前端由 React 迁移至 **Solid 2**（`solid-js` / `@solidjs/web` 2.0.6）+ TypeScript 7 + Vite 8 + `@solidjs/vite-plugin`，移除全部 React 依赖；Rust 后端、样式、i18n 文案与队列业务规则保持不变，界面视觉效果与交互行为与原版一致。
+- 利用 Solid 细粒度响应式优化前端性能：
+  - 所有组件以 `props` 对象接收属性、不做解构，文本、`class`、`aria-*` 等通过 getter 或函数读取，属性变化只更新对应的 DOM 节点；
+  - `QueuePanel` 使用按队列 id 键控的 `<For>` 复用卡片 DOM，单队列进度事件只更新对应卡片内的进度条、百分比、状态和当前文件等具体节点，其余卡片完全不受影响，不再需要 `React.memo` 整卡渲染；
+  - 队列汇总、进度百分比、界面文案等派生值使用 `createMemo`；条件内容使用 `<Show>` 按需创建和销毁；密钥编辑器状态下沉为 `QueueCard` 局部 signal；拖拽与 Tauri 事件只订阅一次，自动滚动仅在就绪且队列数量变化时触发。
+- 前端入口为 `src/index.tsx`，目录包括 `src/components/`、`src/hooks/`（`useEngine`、`useNotice`、`useTheme`、`useSettings`、`useDragDrop`）、`src/lib/`、`src/icons.tsx`、`src/i18n.ts`。
+- 测试：`tests/business.test.mjs` 改为校验 Solid 前端结构与前后端调用边界（依赖清单、无 React 残留、props 不解构、键控 `<For>` 等）；`npm test` 8 项通过，`cargo test --lib` 50 项通过，`npm run build` 成功构建单文件 EXE。
+
 # v1.1.2
 
 ## ZIP 输出重名修复

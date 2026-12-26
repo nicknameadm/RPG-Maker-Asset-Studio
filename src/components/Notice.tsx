@@ -7,12 +7,12 @@ interface NoticeProps {
   onDismiss: () => void;
 }
 
-export function Notice({ notice, closeLabel, onDismiss }: NoticeProps) {
+export function Notice(props: NoticeProps) {
   return (
-    <div className={`notice${notice.tone === 'error' ? ' is-error' : ''}`}>
-      <Icon name={notice.tone === 'error' ? 'alert' : 'info'} size={16} />
-      <span>{notice.message}</span>
-      <button type="button" className="notice-close" onClick={onDismiss} aria-label={closeLabel}>
+    <div class={`notice${props.notice.tone === 'error' ? ' is-error' : ''}`}>
+      <Icon name={props.notice.tone === 'error' ? 'alert' : 'info'} size={16} />
+      <span>{props.notice.message}</span>
+      <button type="button" class="notice-close" onClick={() => props.onDismiss()} aria-label={props.closeLabel}>
         <Icon name="x" size={14} />
       </button>
     </div>

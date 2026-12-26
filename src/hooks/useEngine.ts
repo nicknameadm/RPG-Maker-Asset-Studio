@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { api, type EngineSnapshot, type ProgressEvent } from '../api';
+import { createSignal, onSettled } from 'solid-js';
+import { api, type EngineSnapshot, type FileScope, type OutputMode, type ProgressEvent, type TargetVersion } from '../api';
 import type { SourceSettings } from '../config';
 import { applyEngineSnapshot, applyQueueDelta, EMPTY_SNAPSHOT } from '../lib/engineState';
 import type { NoticeTone } from './useNotice';
@@ -10,13 +10,13 @@ export function useEngine(
   notify: (message: string, tone?: NoticeTone) => void,
   onSourcesAdded: () => void,
 ) {
-  const [snapshot, setSnapshot] = useState<EngineSnapshot>(EMPTY_SNAPSHOT);
-  const [ready, setReady] = useState(false);
-  const [activeFiles, setActiveFiles] = useState<Record<string, string>>({});
+  const [snapshot, setSnapshot] = createSignal<EngineSnapshot>(EMPTY_SNAPSHOT);
+  const [ready, setReady] = createSignal(false);
+  const [activeFiles, setActiveFiles] = createSignal<Record<string, string>>({});
   // 监听器先于 get_state 注册；极少数早到的增量暂存在这里，等初始快照到达后再合并。
-  const pendingEvents = useRef<ProgressEvent[]>([]);
+  let pendingEvents: ProgressEvent[] = [];
 
-  useEffect(() => {
+  onSettled(() => {
     let disposed = false;
     let unlistenProgress: (() => void) | undefined;
     let unlistenEngineState: (() => void) | undefined;
@@ -25,8 +25,8 @@ export function useEngine(
       setSnapshot((current) => {
         const { state, outcome } = applyQueueDelta(current, event);
         if (outcome === 'applied') return state;
-        if (outcome === 'missing' && pendingEvents.current.length < MAX_PENDING_EVENTS) {
-          pendingEvents.current.push(event);
+        if (outcome === 'missing' && pendingEvents.length < MAX_PENDING_EVENTS) {
+          pendingEvents.push(event);
         }
         return current;
       });
@@ -42,13 +42,13 @@ export function useEngine(
       setSnapshot((current) => {
         let state = applyEngineSnapshot(current, next);
         if (state !== current || next.revision >= current.revision) {
-          const pending = pendingEvents.current;
+          const pending = pendingEvents;
           if (pending.length > 0) {
-            pendingEvents.current = [];
+            pendingEvents = [];
             for (const event of pending) {
               const result = applyQueueDelta(state, event);
               if (result.outcome === 'applied') state = result.state;
-              else if (result.outcome === 'missing') pendingEvents.current.push(event);
+              else if (result.outcome === 'missing') pendingEvents.push(event);
             }
           }
         }
@@ -79,19 +79,19 @@ export function useEngine(
       unlistenProgress?.();
       unlistenEngineState?.();
     };
-  }, [notify]);
+  });
 
   /** 命令返回的完整快照同样按版本号合并，旧响应不会覆盖更新的增量。 */
-  const apply = useCallback(async (promise: Promise<EngineSnapshot>) => {
+  const apply = async (promise: Promise<EngineSnapshot>) => {
     try {
       const next = await promise;
       setSnapshot((current) => applyEngineSnapshot(current, next));
     } catch (error) {
       if (String(error) !== '未选择输出位置') notify(String(error));
     }
-  }, [notify]);
+  };
 
-  const addSources = useCallback(async (paths: string[], settings: SourceSettings) => {
+  const addSources = async (paths: string[], settings: SourceSettings) => {
     if (paths.length === 0) return;
     try {
       const next = await api.addSources({
@@ -107,22 +107,22 @@ export function useEngine(
     } catch (error) {
       notify(String(error));
     }
-  }, [notify, onSourcesAdded]);
+  };
 
-  const detectKey = useCallback((path: string) => api.detectKey(path), []);
-  const loadQueueKey = useCallback((queueId: string) => api.getQueueKey(queueId), []);
-  const startQueue = useCallback((queueId: string) => apply(api.start(queueId)), [apply]);
-  const globalStart = useCallback(() => apply(api.globalStart()), [apply]);
-  const pauseQueue = useCallback((queueId: string) => apply(api.pause(queueId)), [apply]);
-  const resumeQueue = useCallback((queueId: string) => apply(api.resume(queueId)), [apply]);
-  const cancelQueue = useCallback((queueId: string) => apply(api.cancel(queueId)), [apply]);
-  const setOutputPath = useCallback((queueId: string, outputPath: string) => apply(api.setOutputPath(queueId, outputPath)), [apply]);
-  const setDefaultOutputPath = useCallback((outputPath: string) => apply(api.setDefaultOutputPath(outputPath)), [apply]);
-  const updateQueueSettings = useCallback((queueId: string, outputMode: import('../api').OutputMode, fileScope: import('../api').FileScope, targetVersion: import('../api').TargetVersion) => apply(api.updateQueueSettings(queueId, outputMode, fileScope, targetVersion)), [apply]);
-  const updateQueueKey = useCallback((queueId: string, key: string) => apply(api.updateQueueKey(queueId, key)), [apply]);
-  const retryQueue = useCallback((queueId: string, key: string) => apply(api.retry(queueId, key)), [apply]);
-  const removeQueue = useCallback(async (queueId: string) => {
-    pendingEvents.current = pendingEvents.current.filter((event) => event.queueId !== queueId);
+  const detectKey = (path: string) => api.detectKey(path);
+  const loadQueueKey = (queueId: string) => api.getQueueKey(queueId);
+  const startQueue = (queueId: string) => apply(api.start(queueId));
+  const globalStart = () => apply(api.globalStart());
+  const pauseQueue = (queueId: string) => apply(api.pause(queueId));
+  const resumeQueue = (queueId: string) => apply(api.resume(queueId));
+  const cancelQueue = (queueId: string) => apply(api.cancel(queueId));
+  const setOutputPath = (queueId: string, outputPath: string) => apply(api.setOutputPath(queueId, outputPath));
+  const setDefaultOutputPath = (outputPath: string | null) => apply(api.setDefaultOutputPath(outputPath));
+  const updateQueueSettings = (queueId: string, outputMode: OutputMode, fileScope: FileScope, targetVersion: TargetVersion) => apply(api.updateQueueSettings(queueId, outputMode, fileScope, targetVersion));
+  const updateQueueKey = (queueId: string, key: string) => apply(api.updateQueueKey(queueId, key));
+  const retryQueue = (queueId: string, key: string) => apply(api.retry(queueId, key));
+  const removeQueue = async (queueId: string) => {
+    pendingEvents = pendingEvents.filter((event) => event.queueId !== queueId);
     setActiveFiles((current) => {
       if (!(queueId in current)) return current;
       const next = { ...current };
@@ -130,17 +130,14 @@ export function useEngine(
       return next;
     });
     await apply(api.remove(queueId));
-  }, [apply]);
-  const clearQueues = useCallback(async () => {
-    pendingEvents.current = [];
+  };
+  const clearQueues = async () => {
+    pendingEvents = [];
     setActiveFiles({});
     await apply(api.clearQueues());
-  }, [apply]);
-  const toggleGlobalPause = useCallback(
-    // 参数语义与 UI 一致：true 表示“暂停全部”，false 表示“继续全部”。
-    (paused: boolean) => apply(paused ? api.globalPause() : api.globalResume()),
-    [apply],
-  );
+  };
+  // 参数语义与 UI 一致：true 表示“暂停全部”，false 表示“继续全部”。
+  const toggleGlobalPause = (paused: boolean) => apply(paused ? api.globalPause() : api.globalResume());
 
   return {
     snapshot,

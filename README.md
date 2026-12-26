@@ -4,7 +4,7 @@
 
 **RPG Maker MV / MZ 资源解密与加密桌面工具**
 
-Tauri 2 · Rust · React · TypeScript
+Tauri 2 · Rust · Solid · TypeScript
 
 [简体中文](README_ZH.md) | [English](README_EN.md)
 
@@ -20,7 +20,7 @@ Tauri 2 · Rust · React · TypeScript
 - 所有处理都在本地完成，游戏资源和密钥不会上传到任何地方。
 - 仅用于学习、备份、汉化、移植、资源迁移等合法用途；请遵守游戏许可和法律法规，不要分发你没有权利的资源。
 
-技术上，本项目由作者（外号网管 / nicknameadm）用 **Tauri 2 + Rust + React + TypeScript** 重写：Rust 负责文件读写、格式转换、密钥检测和队列调度，React 负责界面。算法和处理能力来自作者此前的 [RPG-Maker-MV-Decrypter-NeutralinoJS](https://github.com/nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS) 项目，详见文末[来源与致谢](#项目来源与致谢)。
+技术上，本项目由作者（外号网管 / nicknameadm）用 **Tauri 2 + Rust + Solid + TypeScript** 构建：Rust 负责文件读写、格式转换、密钥检测和队列调度，Solid 负责界面，借助细粒度响应式只更新发生变化的界面部分。算法和处理能力来自作者此前的 [RPG-Maker-MV-Decrypter-NeutralinoJS](https://github.com/nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS) 项目，详见文末[来源与致谢](#项目来源与致谢)。
 
 ## 界面截图
 
@@ -37,7 +37,7 @@ Tauri 2 · Rust · React · TypeScript
 | **解密** | `.rpgmvp` / `.png_`、`.rpgmvo` / `.ogg_`、`.rpgmvm` / `.m4a_` | 标准 `.png` / `.ogg` / `.m4a` | 默认只处理加密文件（普通文件可选流式复制）。解密 PNG 时密钥留空即可无密钥恢复文件头；音频解密需要密钥 |
 | **加密** | `.png`、`.ogg`、`.m4a` | MV：`.rpgmvp` / `.rpgmvo` / `.rpgmvm`<br>MZ：`.png_` / `.ogg_` / `.m4a_` | 需要密钥；可选目标引擎 MV 或 MZ |
 
-- 旧版"恢复"模式已并入解密：解密 PNG 时把密钥留空，程序直接把前 16 字节加密头换成标准 PNG 头，不需要密钥。音频仍需要密钥。
+- 解密 PNG 时把密钥留空，程序直接把前 16 字节加密头换成标准 PNG 头，不需要密钥；音频解密仍需要密钥。
 - 处理过程中不生成预览图，结果直接写进目标文件夹或 ZIP，又快又省内存。
 
 ### 密钥检测
@@ -63,7 +63,7 @@ Tauri 2 · Rust · React · TypeScript
 ### 输出与可靠性
 
 - 两种输出方式：**文件夹**（保留目录结构）和 **ZIP**（边处理边写入，全部完成后才生成最终文件）。
-- 新输出的文件直接流式写入目标路径（不再每个文件都先建临时文件再改名）；如果目标已存在，则先写同目录 `.incomplete` 临时文件、成功后再改名覆盖——中途出错不会留下半个坏文件，也不会破坏原有文件。
+- 新输出的文件直接流式写入目标路径；如果目标已存在，则先写同目录 `.incomplete` 临时文件、成功后再改名覆盖——中途出错不会留下半个坏文件，也不会破坏原有文件。
 - 流式读写，不把整个文件塞进内存，多大的资源都处理得动。
 - 输入文件只读不动，单个文件出错不影响其余任务。
 
@@ -95,13 +95,13 @@ linfen0/RPG-Maker-MV-Decrypter-Remaster（社区增强版）
 nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS（作者的 NeutralinoJS 桌面项目，已停维护）
         │
         ▼
-RPG Maker 资源工坊（本项目，React + Tauri 2 重写）
+RPG Maker 资源工坊（本项目，Solid + Tauri 2）
 ```
 
 - **[Petschko/RPG-Maker-MV-Decrypter](https://github.com/Petschko/RPG-Maker-MV-Decrypter)**：Peter Dragicevic 2016 年创建的原始项目，一切算法的起点。
 - **[linfen0/RPG-Maker-MV-Decrypter-Remaster](https://github.com/linfen0/RPG-Maker-MV-Decrypter-Remaster)**：基于原版的社区增强版。
 - **[RPG-Maker-MV-Decrypter-NeutralinoJS](https://github.com/nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS)**：作者自己的前一个项目，因 NeutralinoJS 性能瓶颈停止维护，是本项目的前身。
-- 同时感谢 **Tauri、Rust、React、TypeScript、Vite** 及 `tauri-plugin-dialog`、`zip-rs`、`walkdir`、`serde`、`hex`、`tempfile` 等开源项目的维护者。
+- 同时感谢 **Tauri、Rust、Solid、TypeScript、Vite** 及 `tauri-plugin-dialog`、`zip-rs`、`walkdir`、`serde`、`hex`、`tempfile` 等开源项目的维护者。
 
 本项目是独立的社区衍生作品，不是 Petschko 或 linfen0 的官方发行版；上游算法成果不主张为本项目原创。各来源与依赖遵循各自许可。
 
@@ -145,10 +145,10 @@ src-tauri/target/release/RPG Maker 资源工坊.exe
 ```text
 RPG Maker 资源工坊/
 ├─ *.bat / scripts/           五个薄启动器及其 PowerShell 脚本
-├─ src/                       React + TypeScript 前端
+├─ src/                       Solid + TypeScript 前端
 │  ├─ App.tsx                 页面编排
 │  ├─ api.ts                  Tauri 命令 / 事件封装
-│  ├─ components/ hooks/ lib/ 界面组件、状态 Hook、快照合并、对话框与进度
+│  ├─ components/ hooks/ lib/ 界面组件、响应式状态、快照合并、对话框与进度
 │  └─ styles/                 样式
 ├─ src-tauri/                 Tauri 2 / Rust 后端
 │  ├─ src/commands.rs         Tauri 命令与进度事件
@@ -164,22 +164,7 @@ RPG Maker 资源工坊/
 └─ docs/                      发布说明、架构与队列规则
 ```
 
-架构一句话：前端只发命令、订阅快照和增量进度事件并在本地合并，队列规则、调度和并发控制全在 Rust 后端。
-
-```mermaid
-flowchart LR
-    UI["React UI"] -->|"Tauri invoke"| CMD["Rust commands"]
-    CMD --> ENGINE["队列状态 engine.rs"]
-    CMD --> SCHED["全局调度 scheduler.rs"]
-    SCHED --> WORKER["队列执行 worker.rs"]
-    WORKER --> POOLS["全局线程池 pools.rs"]
-    POOLS --> PROC["文件管线 processing/"]
-    PROC --> OUT[("输出文件夹 / ZIP")]
-    WORKER -->|"queue-progress 增量事件"| UI
-    CMD -->|"engine-state 快照事件"| UI
-```
-
-更多细节见 [架构与队列规则](docs/架构与队列规则.md) 和 [发布说明](docs/发布说明.md)。
+模块职责、前后端分工、前端响应式设计与队列规则见 [架构与队列规则](docs/架构与队列规则.md)；发布形式见 [发布说明](docs/发布说明.md)，版本变更见 [CHANGELOG](CHANGELOG.md)。
 
 ## 参与贡献
 

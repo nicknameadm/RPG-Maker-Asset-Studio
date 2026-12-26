@@ -1,9 +1,10 @@
+import { Show } from 'solid-js';
 import type { FileScope, Mode, OutputMode, TargetVersion } from '../api';
 import { MODE_DESC } from '../config';
 import type { Copy } from '../i18n';
 import { Icon } from '../icons';
-import { KeyField } from './KeyField';
 import { FileScopeSelector } from './FileScopeSelector';
+import { KeyField } from './KeyField';
 import { ModeSelector } from './ModeSelector';
 import { OutputSelector } from './OutputSelector';
 import { SourceArea } from './SourceArea';
@@ -28,54 +29,37 @@ interface ControlPanelProps {
   onPickFiles: () => void;
 }
 
-export function ControlPanel({
-  t,
-  mode,
-  onModeChange,
-  outputMode,
-  onOutputModeChange,
-  keyValue,
-  onKeyChange,
-  targetVersion,
-  onTargetVersionChange,
-  fileScope,
-  onFileScopeChange,
-  detecting,
-  onDetect,
-  dragging,
-  onPickFolder,
-  onPickFiles,
-}: ControlPanelProps) {
+export function ControlPanel(props: ControlPanelProps) {
   return (
-    <section className="control-panel" aria-label={t.modeSection}>
-      <ModeSelector t={t} mode={mode} onChange={onModeChange} />
+    <section class="control-panel" aria-label={props.t.modeSection}>
+      <ModeSelector t={props.t} mode={props.mode} onChange={(mode) => props.onModeChange(mode)} />
 
-      <p className="mode-description">
+      <p class="mode-description">
         <Icon name="info" size={14} />
-        <span>{t[MODE_DESC[mode]]}</span>
+        <span>{props.t[MODE_DESC[props.mode]]}</span>
       </p>
 
       <KeyField
-        t={t}
-        value={keyValue}
-        onChange={onKeyChange}
-        detecting={detecting}
-        onDetect={onDetect}
-        optional={mode === 'decrypt'}
+        t={props.t}
+        value={props.keyValue}
+        onChange={(value) => props.onKeyChange(value)}
+        detecting={props.detecting}
+        onDetect={() => props.onDetect()}
+        optional={props.mode === 'decrypt'}
       />
 
-      <OutputSelector t={t} outputMode={outputMode} onChange={onOutputModeChange} />
-      <FileScopeSelector t={t} value={fileScope} onChange={onFileScopeChange} />
+      <OutputSelector t={props.t} outputMode={props.outputMode} onChange={(mode) => props.onOutputModeChange(mode)} />
+      <FileScopeSelector t={props.t} value={props.fileScope} onChange={(scope) => props.onFileScopeChange(scope)} />
 
-      {mode === 'encrypt' && (
-        <TargetSelector t={t} targetVersion={targetVersion} onChange={onTargetVersionChange} />
-      )}
+      <Show when={props.mode === 'encrypt'}>
+        <TargetSelector t={props.t} targetVersion={props.targetVersion} onChange={(version) => props.onTargetVersionChange(version)} />
+      </Show>
 
       <SourceArea
-        t={t}
-        dragging={dragging}
-        onPickFolder={onPickFolder}
-        onPickFiles={onPickFiles}
+        t={props.t}
+        dragging={props.dragging}
+        onPickFolder={() => props.onPickFolder()}
+        onPickFiles={() => props.onPickFiles()}
       />
     </section>
   );

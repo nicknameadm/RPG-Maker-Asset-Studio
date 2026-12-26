@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Show, createMemo, createRenderEffect, createSignal } from 'solid-js';
 import type { QueueSnapshot } from './api';
 import { AppHeader } from './components/AppHeader';
 import { ControlPanel } from './components/ControlPanel';
@@ -14,12 +14,16 @@ import { pickDetectionFile, pickOutputPath, pickSourcePaths } from './lib/dialog
 import { summarizeProgress } from './lib/progress';
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>('zh');
-  const t = COPY[lang];
+  const [lang, setLang] = createSignal<Lang>('zh');
+  const t = createMemo(() => COPY[lang()]);
   const { preference: themePreference, cycleTheme } = useTheme();
-  const themeLabel = themePreference === 'system'
-    ? t.themeSystem
-    : themePreference === 'light' ? t.themeLight : t.themeDark;
+  const themeLabel = () => {
+    const copy = t();
+    const preference = themePreference();
+    return preference === 'system'
+      ? copy.themeSystem
+      : preference === 'light' ? copy.themeLight : copy.themeDark;
+  };
 
   const { notice, notify, clear: clearNotice } = useNotice();
   const {
@@ -55,27 +59,38 @@ export default function App() {
     fileScope,
     setFileScope,
   } = useSettings();
-  const [detecting, setDetecting] = useState(false);
+  const [detecting, setDetecting] = createSignal(false);
 
-  useEffect(() => {
-    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-    document.title = t.title;
-  }, [lang, t.title]);
+  // 语言切换时同步文档语言与窗口标题；只依赖 lang，不触碰其他状态。
+  createRenderEffect(
+    () => ({ lang: lang(), title: t().title }),
+    ({ lang: currentLang, title }) => {
+      document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+      document.title = title;
+    },
+  );
 
-  const addPaths = useCallback(async (paths: string[]) => {
-    await addSources(paths, { mode, outputMode, key, targetVersion, fileScope });
-  }, [addSources, mode, outputMode, key, targetVersion, fileScope]);
+  // 每次调用时读取最新的表单设置；useDragDrop 只在挂载时订阅一次，因此输入密钥不会反复重订阅拖放事件。
+  const addPaths = async (paths: string[]) => {
+    await addSources(paths, {
+      mode: mode(),
+      outputMode: outputMode(),
+      key: key(),
+      targetVersion: targetVersion(),
+      fileScope: fileScope(),
+    });
+  };
 
   const dragging = useDragDrop(addPaths);
 
-  const pickAndAdd = useCallback(async (directory: boolean) => {
+  const pickAndAdd = async (directory: boolean) => {
     try {
       const paths = await pickSourcePaths(directory);
       if (paths.length > 0) await addPaths(paths);
     } catch (error) {
       notify(String(error));
     }
-  }, [addPaths, notify]);
+  };
 
   async function handleDetect() {
     setDetecting(true);
@@ -84,8 +99,8 @@ export default function App() {
       if (!file) return;
       const found = await detectKey(file);
       setKey(found ?? '');
-      if (found) notify(t.keyDetected, 'info');
-      else notify(t.keyNotFound, 'info');
+      if (found) notify(t().keyDetected, 'info');
+      else notify(t().keyNotFound, 'info');
     } catch (error) {
       notify(String(error));
     } finally {
@@ -93,108 +108,108 @@ export default function App() {
     }
   }
 
-  const summary = useMemo(() => summarizeProgress(snapshot.queues), [snapshot.queues]);
+  // 汇总进度是派生值：进度增量到达时只重算数字，队列卡片仍各自独立更新。
+  const summary = createMemo(() => summarizeProgress(snapshot().queues));
 
-  // 队列卡片的回调全部保持稳定引用，配合 React.memo 让单条队列的进度更新只重渲染该卡片。
-  const detectQueueKey = useCallback(async () => {
+  const detectQueueKey = async () => {
     const file = await pickDetectionFile();
     return file ? detectKey(file) : null;
-  }, [detectKey]);
-  const startFromCard = useCallback((queue: QueueSnapshot) => { void startQueue(queue.id); }, [startQueue]);
-  const startGlobal = useCallback(() => { void globalStart(); }, [globalStart]);
-  const setGlobalPaused = useCallback((pause: boolean) => { void toggleGlobalPause(pause); }, [toggleGlobalPause]);
-  const pauseFromCard = useCallback((queueId: string) => { void pauseQueue(queueId); }, [pauseQueue]);
-  const resumeFromCard = useCallback((queueId: string) => { void resumeQueue(queueId); }, [resumeQueue]);
-  const cancelFromCard = useCallback((queueId: string) => { void cancelQueue(queueId); }, [cancelQueue]);
-  const retryFromCard = useCallback((queueId: string) => { void retryQueue(queueId, key); }, [retryQueue, key]);
-  const removeFromCard = useCallback((queueId: string) => { void removeQueue(queueId); }, [removeQueue]);
-  const pickDefaultOutput = useCallback(async () => {
+  };
+  const startFromCard = (queue: QueueSnapshot) => { void startQueue(queue.id); };
+  const startGlobal = () => { void globalStart(); };
+  const setGlobalPaused = (pause: boolean) => { void toggleGlobalPause(pause); };
+  const pauseFromCard = (queueId: string) => { void pauseQueue(queueId); };
+  const resumeFromCard = (queueId: string) => { void resumeQueue(queueId); };
+  const cancelFromCard = (queueId: string) => { void cancelQueue(queueId); };
+  const retryFromCard = (queueId: string) => { void retryQueue(queueId, key()); };
+  const removeFromCard = (queueId: string) => { void removeQueue(queueId); };
+  const pickDefaultOutput = async () => {
     try {
       const picked = await pickOutputPath();
       if (picked) await setDefaultOutputPath(picked);
     } catch (error) { notify(String(error)); }
-  }, [setDefaultOutputPath, notify]);
-  const pickQueueOutput = useCallback(async (queueId: string) => {
+  };
+  const pickQueueOutput = async (queueId: string) => {
     try {
       const picked = await pickOutputPath();
       if (picked) await applyOutputPath(queueId, picked);
     } catch (error) {
       notify(String(error));
     }
-  }, [applyOutputPath, notify]);
-  const toggleQueueOutput = useCallback((queue: QueueSnapshot) => {
+  };
+  const toggleQueueOutput = (queue: QueueSnapshot) => {
     void updateQueueSettings(
       queue.id,
       queue.outputMode === 'folder' ? 'zip' : 'folder',
       queue.fileScope,
       queue.targetVersion,
     );
-  }, [updateQueueSettings]);
-  const toggleQueueTarget = useCallback((queue: QueueSnapshot) => {
+  };
+  const toggleQueueTarget = (queue: QueueSnapshot) => {
     void updateQueueSettings(
       queue.id,
       queue.outputMode,
       queue.fileScope,
       queue.targetVersion === 'mv' ? 'mz' : 'mv',
     );
-  }, [updateQueueSettings]);
-  const toggleQueueScope = useCallback((queue: QueueSnapshot) => {
+  };
+  const toggleQueueScope = (queue: QueueSnapshot) => {
     void updateQueueSettings(
       queue.id,
       queue.outputMode,
       queue.fileScope === 'all' ? 'encrypted' : 'all',
       queue.targetVersion,
     );
-  }, [updateQueueSettings]);
-  const editQueueKey = useCallback((queueId: string, nextKey: string) => {
+  };
+  const editQueueKey = (queueId: string, nextKey: string) => {
     void updateQueueKey(queueId, nextKey);
-  }, [updateQueueKey]);
-  const clearAllQueues = useCallback(() => { void clearQueues(); }, [clearQueues]);
+  };
+  const clearAllQueues = () => { void clearQueues(); };
 
   return (
     <main>
       <AppHeader
-        title={t.title}
-        subtitle={t.subtitle}
-        themePreference={themePreference}
-        themeLabel={themeLabel}
-        themeButton={t.themeButton}
-        themeHint={t.themeHint}
+        title={t().title}
+        subtitle={t().subtitle}
+        themePreference={themePreference()}
+        themeLabel={themeLabel()}
+        themeButton={t().themeButton}
+        themeHint={t().themeHint}
         onCycleTheme={cycleTheme}
-        langButton={t.langButton}
-        langSwitch={t.langSwitch}
-        onToggleLanguage={() => setLang(lang === 'zh' ? 'en' : 'zh')}
+        langButton={t().langButton}
+        langSwitch={t().langSwitch}
+        onToggleLanguage={() => setLang(lang() === 'zh' ? 'en' : 'zh')}
       />
 
-      <div className="workspace">
+      <div class="workspace">
         <ControlPanel
-          t={t}
-          mode={mode}
+          t={t()}
+          mode={mode()}
           onModeChange={setMode}
-          outputMode={outputMode}
+          outputMode={outputMode()}
           onOutputModeChange={setOutputMode}
-          keyValue={key}
+          keyValue={key()}
           onKeyChange={setKey}
-          targetVersion={targetVersion}
+          targetVersion={targetVersion()}
           onTargetVersionChange={setTargetVersion}
-          fileScope={fileScope}
+          fileScope={fileScope()}
           onFileScopeChange={setFileScope}
-          detecting={detecting}
+          detecting={detecting()}
           onDetect={() => void handleDetect()}
-          dragging={dragging}
+          dragging={dragging()}
           onPickFolder={() => void pickAndAdd(true)}
           onPickFiles={() => void pickAndAdd(false)}
         />
 
         <QueuePanel
-          t={t}
-          queues={snapshot.queues}
-          ready={ready}
-          activeFiles={activeFiles}
-          summary={summary}
-          globalPaused={snapshot.globalPaused}
-          globalRunning={snapshot.globalRunning}
-          defaultOutputPath={snapshot.defaultOutputPath}
+          t={t()}
+          queues={snapshot().queues}
+          ready={ready()}
+          activeFiles={activeFiles()}
+          summary={summary()}
+          globalPaused={snapshot().globalPaused}
+          globalRunning={snapshot().globalRunning}
+          defaultOutputPath={snapshot().defaultOutputPath}
           onDetectKey={detectQueueKey}
           onGlobalStart={startGlobal}
           onPickDefaultOutput={pickDefaultOutput}
@@ -216,13 +231,15 @@ export default function App() {
       </div>
 
       <div
-        className="notice-region"
-        aria-live={notice?.tone === 'error' ? 'assertive' : 'polite'}
+        class="notice-region"
+        aria-live={notice()?.tone === 'error' ? 'assertive' : 'polite'}
         aria-atomic="true"
       >
-        {notice && (
-          <Notice notice={notice} closeLabel={t.noticeClose} onDismiss={clearNotice} />
-        )}
+        <Show when={notice()}>
+          {(current) => (
+            <Notice notice={current()} closeLabel={t().noticeClose} onDismiss={clearNotice} />
+          )}
+        </Show>
       </div>
     </main>
   );

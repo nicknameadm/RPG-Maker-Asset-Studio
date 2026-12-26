@@ -10,30 +10,31 @@ interface KeyFieldProps {
   optional?: boolean;
 }
 
-export function KeyField({ t, value, onChange, detecting, onDetect, optional = true }: KeyFieldProps) {
+export function KeyField(props: KeyFieldProps) {
+  const optional = () => props.optional ?? true;
   return (
-    <div className="field-group">
-      <div className="label-row">
-        <label htmlFor="key-input" className="field-label">
-          {t.keyLabel}
-          <span className={`optional-tag${optional ? '' : ' is-required'}`}>{optional ? t.optional : t.required}</span>
+    <div class="field-group">
+      <div class="label-row">
+        <label for="key-input" class="field-label">
+          {props.t.keyLabel}
+          <span class={`optional-tag${optional() ? '' : ' is-required'}`}>{optional() ? props.t.optional : props.t.required}</span>
         </label>
-        <button type="button" className="detect-button" onClick={onDetect} disabled={detecting}>
+        <button type="button" class="detect-button" onClick={() => props.onDetect()} disabled={props.detecting}>
           <Icon name="scan" size={14} />
-          <span>{detecting ? t.detecting : t.detect}</span>
+          <span>{props.detecting ? props.t.detecting : props.t.detect}</span>
         </button>
       </div>
-      <div className="input-shell">
+      <div class="input-shell">
         <Icon name="key" size={16} />
         <input
           id="key-input"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder={t.keyPlaceholder}
-          spellCheck={false}
-          autoComplete="off"
-          autoCapitalize="off"
-          aria-required={!optional}
+          value={props.value}
+          onInput={(event) => props.onChange(event.currentTarget.value)}
+          placeholder={props.t.keyPlaceholder}
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+          aria-required={optional() ? 'false' : 'true'}
         />
       </div>
     </div>

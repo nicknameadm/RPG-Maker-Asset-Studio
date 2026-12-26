@@ -8,19 +8,19 @@ interface FileScopeSelectorProps {
   onChange: (value: FileScope) => void;
 }
 
-export function FileScopeSelector({ t, value, onChange }: FileScopeSelectorProps) {
+export function FileScopeSelector(props: FileScopeSelectorProps) {
   return (
-    <div className="field-group">
-      <span className="field-label" id="file-scope-label">{t.fileScope}</span>
-      <div className="choice-group" role="radiogroup" aria-labelledby="file-scope-label" onKeyDown={handleChoiceKeyDown}>
-        <button type="button" role="radio" aria-checked={value === 'encrypted'} tabIndex={value === 'encrypted' ? 0 : -1} className={value === 'encrypted' ? 'active' : ''} onClick={() => onChange('encrypted')}>
-          {t.encryptedOnly}
+    <div class="field-group">
+      <span class="field-label" id="file-scope-label">{props.t.fileScope}</span>
+      <div class="choice-group" role="radiogroup" aria-labelledby="file-scope-label" onKeyDown={(event) => handleChoiceKeyDown(event)}>
+        <button type="button" role="radio" aria-checked={props.value === 'encrypted' ? 'true' : 'false'} tabindex={props.value === 'encrypted' ? 0 : -1} class={props.value === 'encrypted' ? 'active' : ''} onClick={() => props.onChange('encrypted')}>
+          {props.t.encryptedOnly}
         </button>
-        <button type="button" role="radio" aria-checked={value === 'all'} tabIndex={value === 'all' ? 0 : -1} className={value === 'all' ? 'active' : ''} onClick={() => onChange('all')}>
-          {t.allFiles}
+        <button type="button" role="radio" aria-checked={props.value === 'all' ? 'true' : 'false'} tabindex={props.value === 'all' ? 0 : -1} class={props.value === 'all' ? 'active' : ''} onClick={() => props.onChange('all')}>
+          {props.t.allFiles}
         </button>
       </div>
-      <p className="field-hint">{value === 'all' ? t.allFilesHint : t.encryptedOnlyHint}</p>
+      <p class="field-hint">{props.value === 'all' ? props.t.allFilesHint : props.t.encryptedOnlyHint}</p>
     </div>
   );
 }

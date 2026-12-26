@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { For, Show, createEffect, untrack } from 'solid-js';
 import type { QueueSnapshot } from '../api';
 import type { Copy } from '../i18n';
 import { Icon } from '../icons';
@@ -35,145 +35,123 @@ interface QueuePanelProps {
   onClear: () => void;
 }
 
-export function QueuePanel({
-  t,
-  queues,
-  ready,
-  activeFiles,
-  summary,
-  globalPaused,
-  globalRunning,
-  defaultOutputPath,
-  onPickDefaultOutput,
-  onGlobalStart,
-  onSetGlobalPaused,
-  onStart,
-  onPause,
-  onResume,
-  onCancel,
-  onRetry,
-  onPickOutput,
-  onUpdateSettings,
-  onToggleTarget,
-  onToggleFileScope,
-  onEditKey,
-  onLoadKey,
-  onDetectKey,
-  onRemove,
-  onClear,
-}: QueuePanelProps) {
-  const hasQueues = queues.length > 0;
-  const globalPauseLabel = globalPaused ? t.globalResume : t.globalPause;
-  const hasStartable = queues.some((queue) => (queue.status === 'ready' || queue.status === 'cancelled') && !queue.scanning);
-  const canToggleGlobalPause = globalPaused || queues.some((queue) => queue.status === 'running');
-  const listRef = useRef<HTMLDivElement>(null);
-  const previousCount = useRef(queues.length);
-  const wasReady = useRef(ready);
+export function QueuePanel(props: QueuePanelProps) {
+  const hasQueues = () => props.queues.length > 0;
+  const globalPauseLabel = () => (props.globalPaused ? props.t.globalResume : props.t.globalPause);
+  const hasStartable = () => props.queues.some((queue) => (queue.status === 'ready' || queue.status === 'cancelled') && !queue.scanning);
+  const canToggleGlobalPause = () => props.globalPaused || props.queues.some((queue) => queue.status === 'running');
+  let list: HTMLDivElement | undefined;
 
-  // When new batches are appended after the first snapshot, bring the newest card into view.
-  useEffect(() => {
-    const list = listRef.current;
-    const readyBefore = wasReady.current;
-    wasReady.current = ready;
-    const grew = queues.length > previousCount.current;
-    previousCount.current = queues.length;
-    if (!ready || !readyBefore || !grew || !list) return;
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    list.scrollTo({ top: list.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
-  }, [queues.length, ready]);
+  // 只在之前已就绪、队列数量增长时滚动到最新卡片；首帧快照与普通进度更新都不触发滚动。
+  let previousCount = untrack(() => props.queues.length);
+  let wasReady = untrack(() => props.ready);
+  createEffect(
+    () => ({ ready: props.ready, count: props.queues.length }),
+    ({ ready, count }) => {
+      const readyBefore = wasReady;
+      wasReady = ready;
+      const grew = count > previousCount;
+      previousCount = count;
+      if (!ready || !readyBefore || !grew || !list) return;
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      list.scrollTo({ top: list.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
+    },
+  );
 
   return (
-    <section className="queue-panel" aria-labelledby="queue-heading">
-      <div className="queue-header">
-        <div className="queue-heading">
-          <div className="queue-title-row">
-            <h2 id="queue-heading">{t.queuePane}</h2>
-            <span className="count-badge">{queues.length}</span>
+    <section class="queue-panel" aria-labelledby="queue-heading">
+      <div class="queue-header">
+        <div class="queue-heading">
+          <div class="queue-title-row">
+            <h2 id="queue-heading">{props.t.queuePane}</h2>
+            <span class="count-badge">{props.queues.length}</span>
           </div>
-          <p className="queue-hint" title={t.queueHint}>{t.queueHint}</p>
+          <p class="queue-hint" title={props.t.queueHint}>{props.t.queueHint}</p>
         </div>
-        <div className="queue-toolbar">
+        <div class="queue-toolbar">
           <button
             type="button"
-            className={`btn btn-sm default-output-button${defaultOutputPath ? ' has-path' : ''}`}
-            onClick={onPickDefaultOutput}
-            title={defaultOutputPath ? `${t.editDefaultOutput}: ${defaultOutputPath}` : t.defaultOutputLocation}
+            class={`btn btn-sm default-output-button${props.defaultOutputPath ? ' has-path' : ''}`}
+            onClick={() => props.onPickDefaultOutput()}
+            title={props.defaultOutputPath ? `${props.t.editDefaultOutput}: ${props.defaultOutputPath}` : props.t.defaultOutputLocation}
           >
             <Icon name="folder" size={14} />
-            {defaultOutputPath ? (
-              <>
-                <span className="default-output-prefix">{t.outputTo}</span>
-                <span className="default-output-label">{defaultOutputPath}</span>
-              </>
-            ) : (
-              <span className="default-output-label">{t.defaultOutputLocation}</span>
-            )}
+            <Show
+              when={props.defaultOutputPath}
+              fallback={<span class="default-output-label">{props.t.defaultOutputLocation}</span>}
+            >
+              {(path) => (
+                <>
+                  <span class="default-output-prefix">{props.t.outputTo}</span>
+                  <span class="default-output-label">{path()}</span>
+                </>
+              )}
+            </Show>
           </button>
         </div>
-        <div className="global-actions">
+        <div class="global-actions">
           <button
             type="button"
-            className="btn btn-primary btn-sm"
-            onClick={onGlobalStart}
-            disabled={!hasStartable || globalRunning}
-            title={globalRunning ? t.globalRunningHint : t.globalStartHint}
+            class="btn btn-primary btn-sm"
+            onClick={() => props.onGlobalStart()}
+            disabled={!hasStartable() || props.globalRunning}
+            title={props.globalRunning ? props.t.globalRunningHint : props.t.globalStartHint}
           >
             <Icon name="play" size={14} />
-            <span>{t.global}</span>
+            <span>{props.t.global}</span>
           </button>
           <button
             type="button"
-            className="btn btn-outline btn-sm"
-            onClick={() => onSetGlobalPaused(!globalPaused)}
-            disabled={!canToggleGlobalPause}
-            title={globalPaused ? t.globalResumeHint : t.globalPauseHint}
+            class="btn btn-outline btn-sm"
+            onClick={() => props.onSetGlobalPaused(!props.globalPaused)}
+            disabled={!canToggleGlobalPause()}
+            title={props.globalPaused ? props.t.globalResumeHint : props.t.globalPauseHint}
           >
-            <Icon name={globalPaused ? 'play' : 'pause'} size={14} />
-            <span>{globalPauseLabel}</span>
+            <Icon name={props.globalPaused ? 'play' : 'pause'} size={14} />
+            <span>{globalPauseLabel()}</span>
           </button>
           <button
             type="button"
-            className="btn btn-ghost btn-quiet-danger btn-sm queue-clear-btn"
-            onClick={onClear}
-            disabled={!hasQueues}
-            title={t.clearHint}
+            class="btn btn-ghost btn-quiet-danger btn-sm queue-clear-btn"
+            onClick={() => props.onClear()}
+            disabled={!hasQueues()}
+            title={props.t.clearHint}
           >
             <Icon name="trash" size={14} />
-            <span>{t.clearQueue}</span>
+            <span>{props.t.clearQueue}</span>
           </button>
         </div>
       </div>
 
-      <QueueOverview t={t} summary={summary} />
+      <QueueOverview t={props.t} summary={props.summary} />
 
-      <div className="queues" ref={listRef}>
-        {queues.length === 0 ? (
-          <EmptyState t={t} />
-        ) : (
-          queues.map((queue) => (
-            <QueueCard
-              key={queue.id}
-              queue={queue}
-              t={t}
-              onStart={onStart}
-              onPause={onPause}
-              onResume={onResume}
-              onCancel={onCancel}
-              onRetry={onRetry}
-              onPickOutput={onPickOutput}
-              onUpdateSettings={onUpdateSettings}
-              onToggleTarget={onToggleTarget}
-              onEditKey={onEditKey}
-              onLoadKey={onLoadKey}
-              onDetectKey={onDetectKey}
-              onToggleFileScope={onToggleFileScope}
-              outputMissing={!queue.outputPath}
-              onRemove={onRemove}
-              activeFile={activeFiles[queue.id]}
-              blockedByGlobalBatch={globalRunning}
-            />
-          ))
-        )}
+      <div class="queues" ref={(el) => { list = el; }}>
+        <Show when={props.queues.length > 0} fallback={<EmptyState t={props.t} />}>
+          <For each={props.queues} keyed={(queue) => queue.id}>
+            {(queue) => (
+              <QueueCard
+                queue={queue()}
+                t={props.t}
+                onStart={(item) => props.onStart(item)}
+                onPause={(queueId) => props.onPause(queueId)}
+                onResume={(queueId) => props.onResume(queueId)}
+                onCancel={(queueId) => props.onCancel(queueId)}
+                onRetry={(queueId) => props.onRetry(queueId)}
+                onPickOutput={(queueId) => props.onPickOutput(queueId)}
+                onUpdateSettings={(item) => props.onUpdateSettings(item)}
+                onToggleTarget={(item) => props.onToggleTarget(item)}
+                onEditKey={(queueId, key) => props.onEditKey(queueId, key)}
+                onLoadKey={(queueId) => props.onLoadKey(queueId)}
+                onDetectKey={(item) => props.onDetectKey(item)}
+                onToggleFileScope={(item) => props.onToggleFileScope(item)}
+                outputMissing={!queue().outputPath}
+                onRemove={(queueId) => props.onRemove(queueId)}
+                activeFile={props.activeFiles[queue().id]}
+                blockedByGlobalBatch={props.globalRunning}
+              />
+            )}
+          </For>
+        </Show>
       </div>
     </section>
   );

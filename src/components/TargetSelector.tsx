@@ -9,24 +9,23 @@ interface TargetSelectorProps {
   onChange: (version: TargetVersion) => void;
 }
 
-export function TargetSelector({ t, targetVersion, onChange }: TargetSelectorProps) {
+export function TargetSelector(props: TargetSelectorProps) {
   return (
-    <div className="field-group">
-      <span className="field-label" id="target-label">{t.target}</span>
-      <div className="choice-group" role="radiogroup" aria-labelledby="target-label" onKeyDown={handleChoiceKeyDown}>
+    <div class="field-group">
+      <span class="field-label" id="target-label">{props.t.target}</span>
+      <div class="choice-group" role="radiogroup" aria-labelledby="target-label" onKeyDown={(event) => handleChoiceKeyDown(event)}>
         {TARGETS.map((item) => (
           <button
-            key={item.id}
             type="button"
             role="radio"
-            aria-checked={targetVersion === item.id}
-            tabIndex={targetVersion === item.id ? 0 : -1}
-            className={`engine-choice${targetVersion === item.id ? ' active' : ''}`}
-            onClick={() => onChange(item.id)}
+            aria-checked={props.targetVersion === item.id ? 'true' : 'false'}
+            tabindex={props.targetVersion === item.id ? 0 : -1}
+            class={`engine-choice${props.targetVersion === item.id ? ' active' : ''}`}
+            onClick={() => props.onChange(item.id)}
           >
-            <span className="engine-code">{item.code}</span>
-            <span className="engine-sep" aria-hidden="true" />
-            <span className="engine-name">RPG Maker</span>
+            <span class="engine-code">{item.code}</span>
+            <span class="engine-sep" aria-hidden="true" />
+            <span class="engine-name">RPG Maker</span>
           </button>
         ))}
       </div>

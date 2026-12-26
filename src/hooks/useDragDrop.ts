@@ -1,13 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { createSignal, onSettled, type Accessor } from 'solid-js';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 
-export function useDragDrop(onDrop: (paths: string[]) => void): boolean {
-  const [dragging, setDragging] = useState(false);
-  const onDropRef = useRef(onDrop);
-  onDropRef.current = onDrop;
+export function useDragDrop(onDrop: (paths: string[]) => void): Accessor<boolean> {
+  const [dragging, setDragging] = createSignal(false);
 
-  // 拖放监听只注册一次，通过 ref 读取最新的处理设置，避免输入密钥时反复重订阅。
-  useEffect(() => {
+  // 拖放监听只在挂载/卸载时各注册/清理一次；onDrop 直接从当前渲染作用域读取最新设置，无需重新订阅。
+  onSettled(() => {
     let disposed = false;
     let unlisten: (() => void) | undefined;
 
@@ -17,7 +15,7 @@ export function useDragDrop(onDrop: (paths: string[]) => void): boolean {
         setDragging(true);
       } else if (payload.type === 'drop') {
         setDragging(false);
-        if (payload.paths.length > 0) onDropRef.current(payload.paths);
+        if (payload.paths.length > 0) onDrop(payload.paths);
       } else if (payload.type === 'leave') {
         setDragging(false);
       }
@@ -30,7 +28,7 @@ export function useDragDrop(onDrop: (paths: string[]) => void): boolean {
       disposed = true;
       unlisten?.();
     };
-  }, []);
+  });
 
   return dragging;
 }

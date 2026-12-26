@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { createSignal } from 'solid-js';
 import type { FileScope, Mode, OutputMode, TargetVersion } from '../api';
 
 export function useSettings() {
-  const [mode, setMode] = useState<Mode>('decrypt');
-  const [outputMode, setOutputMode] = useState<OutputMode>('folder');
-  const [key, setKey] = useState('');
-  const [targetVersion, setTargetVersion] = useState<TargetVersion>('mv');
-  const [fileScope, setFileScope] = useState<FileScope>('encrypted');
+  const [mode, setMode] = createSignal<Mode>('decrypt');
+  const [outputMode, setOutputMode] = createSignal<OutputMode>('folder');
+  const [key, setKey] = createSignal('');
+  const [targetVersion, setTargetVersion] = createSignal<TargetVersion>('mv');
+  const [fileScope, setFileScope] = createSignal<FileScope>('encrypted');
 
   return {
     mode,
