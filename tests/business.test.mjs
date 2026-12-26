@@ -14,11 +14,18 @@ test('前端项目把队列控制交给 Rust command，而不是在组件中复�
   assert.match(source, /globalResume/);
   assert.match(source, /clear_queues/);
   assert.match(source, /targetVersion: TargetVersion/);
-  assert.match(source, /fileScope: FileScope; key: string; hasKey: boolean; keyProvided: boolean; outputPath: string \| null/);
+  // 快照只带密钥掩码与版本号，进度事件只带增量字段，完整密钥按需读取。
+  assert.match(source, /keyMasked: string; hasKey: boolean; keyProvided: boolean; outputPath: string \| null/);
+  assert.match(source, /export interface QueueDelta/);
+  assert.match(source, /export interface ProgressEvent \{ revision: number; queueId: string; delta: QueueDelta; file\?: string; \}/);
+  assert.match(source, /invoke<string>\('get_queue_key'/);
+  assert.doesNotMatch(source, /fileScope: FileScope; key: string;/);
+  assert.match(queueCard, /memo\(function QueueCard/);
   assert.match(queueCard, /queue\.mode === 'encrypt'/);
   assert.match(queueCard, /queue\.targetVersion\.toUpperCase\(\)/);
-  assert.match(queueCard, /queue\.hasKey \? t\.keyAvailable : t\.keyMissing/);
-  assert.match(queueCard, /setKeyValue\(queue\.key\)/);
+  assert.match(queueCard, /queue\.hasKey \? .*t\.keyAvailable/);
+  assert.match(queueCard, /await onLoadKey\(queue\.id\)/);
+  assert.doesNotMatch(queueCard, /queue\.key\b/);
   assert.match(queueCard, /queue\.fileScope === 'all'/);
   assert.match(queueCard, /queue\.outputPath/);
   assert.match(queueCard, /onPickOutput/);
@@ -28,6 +35,10 @@ test('前端项目把队列控制交给 Rust command，而不是在组件中复�
   assert.match(engine, /addSources/);
   assert.match(engine, /api\.state\(\)/);
   assert.match(engine, /api\.onEngineState/);
+  assert.match(engine, /applyQueueDelta/);
+  assert.match(engine, /applyEngineSnapshot/);
+  assert.match(engine, /api\.getQueueKey/);
+  assert.match(engine, /paused \? api\.globalPause\(\) : api\.globalResume\(\)/);
   assert.match(engine, /api\.clearQueues\(\)/);
   assert.match(dragDrop, /onDragDropEvent/);
 });

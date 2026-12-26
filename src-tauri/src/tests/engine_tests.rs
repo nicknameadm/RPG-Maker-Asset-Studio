@@ -18,30 +18,73 @@ fn queue_events_use_camel_case_for_frontend_fields() {
             make_task("TestGame/img/Clouds.png", TaskState::Pending),
         ],
     );
+    // 进度事件只携带增量，不再包含完整队列快照。
+    let delta = queue.delta(false);
     let event = serde_json::to_value(ProgressEvent {
+        revision: delta.revision,
         queue_id: "queue-1".to_string(),
-        snapshot: queue.view.clone(),
+        delta: delta.clone(),
         file: Some("TestGame/data/System.json".to_string()),
     })
     .unwrap();
     assert_eq!(event["queueId"], "queue-1");
-    assert_eq!(event["snapshot"]["processed"], 1);
-    assert_eq!(event["snapshot"]["outputMode"], "folder");
-    assert_eq!(event["snapshot"]["targetVersion"], "mv");
-    assert_eq!(event["snapshot"]["fileScope"], "encrypted");
-    assert_eq!(event["snapshot"]["keyProvided"], false);
-    assert_eq!(event["snapshot"]["outputPath"], serde_json::Value::Null);
+    assert_eq!(event["delta"]["processed"], 1);
+    assert_eq!(event["delta"]["total"], 2);
+    assert_eq!(event["delta"]["status"], "running");
+    assert_eq!(event["delta"]["scanning"], false);
+    assert!(event["delta"]["errors"].is_null());
     assert_eq!(event["file"], "TestGame/data/System.json");
+    assert!(serde_json::to_value(&queue.view).unwrap().get("key").is_none());
+    assert!(queue.delta(true).errors.is_some());
 
     let engine = EngineSnapshot {
+        revision: 7,
         queues: vec![queue.view],
         global_paused: false,
         global_running: true,
         default_output_path: None,
     };
     let value = serde_json::to_value(engine).unwrap();
+    assert_eq!(value["revision"], 7);
     assert_eq!(value["globalPaused"], false);
     assert_eq!(value["globalRunning"], true);
+    assert_eq!(value["queues"][0]["outputMode"], "folder");
+    assert_eq!(value["queues"][0]["targetVersion"], "mv");
+    assert_eq!(value["queues"][0]["fileScope"], "encrypted");
+    assert_eq!(value["queues"][0]["keyProvided"], false);
+    assert_eq!(value["queues"][0]["keyMasked"], "");
+    assert_eq!(value["queues"][0]["outputPath"], serde_json::Value::Null);
+    assert_eq!(value["queues"][0]["scanning"], false);
+}
+
+#[test]
+fn queue_keys_are_masked_in_snapshots_and_plaintext_is_opt_in() {
+    let mut data = EngineData::default();
+    let mut queue = make_queue(
+        "q-key",
+        "Game",
+        OutputMode::Folder,
+        QueueStatus::Ready,
+        vec![],
+    );
+    data.queues.push(queue);
+
+    engine::update_queue_key(&mut data, "q-key", "0123456789abcdef");
+    let snapshot = crate::model::snapshot(&data);
+    let json = serde_json::to_value(&snapshot).unwrap();
+    assert_eq!(json["queues"][0]["keyMasked"], "01••••ef");
+    // 显式保存过的密钥标记为 keyProvided，但明文本身只通过 get_queue_key 按需返回。
+    assert_eq!(json["queues"][0]["keyProvided"], true);
+    assert!(json["queues"][0].get("key").is_none());
+    assert_eq!(engine::queue_key(&data, "q-key").unwrap(), "0123456789abcdef");
+    assert!(engine::queue_key(&data, "missing").is_err());
+    assert_eq!(crate::model::mask_key("123456"), "••••••");
+    assert_eq!(crate::model::mask_key(""), "");
+
+    // 队列对象的内部明文供 worker 使用，但不能出现在公开快照里。
+    queue = make_queue("q-empty", "Empty", OutputMode::Folder, QueueStatus::Ready, vec![]);
+    data.queues.push(queue);
+    assert!(engine::queue_key(&data, "q-empty").unwrap().is_empty());
 }
 
 #[test]
@@ -389,12 +432,23 @@ fn queue_output_mode_and_target_can_change_before_processing() {
     queue.output_path = Some(PathBuf::from("D:/default"));
     data.queues.push(queue);
 
-    engine::update_queue_settings(
+    // 修改文件范围会触发扫描；这里直接提供锁外扫描的结果并校验收敛。
+    let scan = engine::execute_settings_scan(match engine::plan_settings_update(
+        &data,
+        "q-edit",
+        &crate::model::FileScope::All,
+    ) {
+        engine::SettingsPlan::Rescan(rescan) => rescan,
+        _ => panic!("expected rescan plan"),
+    });
+    assert_eq!(scan.0, "q-edit");
+    engine::apply_queue_settings(
         &mut data,
         "q-edit",
         OutputMode::Zip,
         crate::model::FileScope::All,
         "mz".to_string(),
+        Some((scan.1, scan.2)),
     );
     assert_eq!(data.queues[0].view.output_mode, OutputMode::Zip);
     assert_eq!(data.queues[0].view.file_scope, crate::model::FileScope::All);
@@ -416,12 +470,17 @@ fn running_queue_properties_are_locked() {
         vec![make_task("a.png", TaskState::Processing)],
     );
     data.queues.push(queue);
-    engine::update_queue_settings(
+    assert!(matches!(
+        engine::plan_settings_update(&data, "q-running-edit", &crate::model::FileScope::All),
+        engine::SettingsPlan::Invalid
+    ));
+    engine::apply_queue_settings(
         &mut data,
         "q-running-edit",
         OutputMode::Zip,
         crate::model::FileScope::All,
         "mz".to_string(),
+        None,
     );
     engine::update_queue_key(&mut data, "q-running-edit", "new-key");
 
@@ -634,4 +693,59 @@ fn clearing_queues_resets_global_state_and_invalidates_the_previous_batch() {
     assert!(data.global_running);
     engine::finish_global_batch(&mut data, new_generation);
     assert!(!data.global_running);
+}
+
+#[test]
+fn deduplicate_tasks_prefers_transforms_and_native_versions() {
+    use std::sync::Arc;
+
+    use crate::model::{Mode, Task};
+
+    let task = |path: &str, relative: &str, copy_only: bool| Task {
+        path: Arc::new(PathBuf::from(path)),
+        relative: Arc::from(relative),
+        copy_only,
+        state: TaskState::Pending,
+    };
+
+    let mut decrypt_tasks = vec![
+        task("input/TestGame/hero.png", "TestGame/hero.png", true),
+        task(
+            "input/TestGame/hero.rpgmvp",
+            "TestGame/hero.rpgmvp",
+            false,
+        ),
+        task("input/TestGame/hero.png_", "TestGame/hero.png_", false),
+    ];
+    engine::deduplicate_tasks(&mut decrypt_tasks, &Mode::Decrypt, "mv");
+    assert_eq!(decrypt_tasks.len(), 1);
+    assert_eq!(decrypt_tasks[0].relative.as_ref(), "TestGame/hero.rpgmvp");
+
+    let mut mz_tasks = vec![
+        task("input/TestGame/hero.png", "TestGame/hero.png", true),
+        task(
+            "input/TestGame/hero.rpgmvp",
+            "TestGame/hero.rpgmvp",
+            false,
+        ),
+        task("input/TestGame/hero.png_", "TestGame/hero.png_", false),
+    ];
+    engine::deduplicate_tasks(&mut mz_tasks, &Mode::Decrypt, "mz");
+    assert_eq!(mz_tasks.len(), 1);
+    assert_eq!(mz_tasks[0].relative.as_ref(), "TestGame/hero.png_");
+
+    let mut encrypt_tasks = vec![
+        task("input/TestGame/hero.png", "TestGame/hero.png", false),
+        task("input/TestGame/hero.png_", "TestGame/hero.png_", true),
+    ];
+    engine::deduplicate_tasks(&mut encrypt_tasks, &Mode::Encrypt, "mz");
+    assert_eq!(encrypt_tasks.len(), 1);
+    assert_eq!(encrypt_tasks[0].relative.as_ref(), "TestGame/hero.png");
+
+    let mut mv_encrypt_tasks = vec![
+        task("input/TestGame/hero.png", "TestGame/hero.png", false),
+        task("input/TestGame/hero.png_", "TestGame/hero.png_", true),
+    ];
+    engine::deduplicate_tasks(&mut mv_encrypt_tasks, &Mode::Encrypt, "mv");
+    assert_eq!(mv_encrypt_tasks.len(), 2);
 }

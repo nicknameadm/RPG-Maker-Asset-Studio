@@ -22,6 +22,11 @@ pub(crate) fn detect_key_from_path(file_path: &Path) -> Result<Option<String>, S
             .collect();
         return Ok(Some(hex::encode(key)));
     }
+    // Keys are only ever sourced from Game.json-style JSON files; skip binary assets instead of
+    // reading entire audio/image files into memory just to run a lossy UTF-8 conversion on them.
+    if extension(file_path).as_str() != "json" {
+        return Ok(None);
+    }
     let bytes = fs::read(file_path).map_err(|error| error.to_string())?;
     let text = String::from_utf8_lossy(&bytes);
     if let Ok(value) = serde_json::from_str::<serde_json::Value>(&text)
@@ -44,30 +49,20 @@ pub(crate) fn detect_key_from_path(file_path: &Path) -> Result<Option<String>, S
 }
 
 pub(crate) fn discover_key(root: &Path) -> Option<String> {
-    let mut candidates = Vec::new();
     for relative in ["data/System.json", "www/data/System.json", "System.json"] {
-        candidates.push(root.join(relative));
+        if let Ok(Some(key)) = detect_key_from_path(&root.join(relative)) {
+            return Some(key);
+        }
     }
-    if let Ok(entries) = WalkDir::new(root)
-        .max_depth(5)
-        .into_iter()
-        .collect::<Result<Vec<_>, _>>()
-    {
-        candidates.extend(
-            entries
-                .into_iter()
-                .filter(|entry| {
-                    entry.file_type().is_file()
-                        && entry
-                            .file_name()
-                            .to_string_lossy()
-                            .eq_ignore_ascii_case("System.json")
-                })
-                .map(|entry| entry.into_path()),
-        );
-    }
-    for candidate in candidates {
-        if let Ok(Some(key)) = detect_key_from_path(&candidate) {
+    // Walk lazily so detection stops at the first usable key instead of materializing the tree.
+    for entry in WalkDir::new(root).max_depth(5).into_iter().filter_map(Result::ok) {
+        if entry.file_type().is_file()
+            && entry
+                .file_name()
+                .to_string_lossy()
+                .eq_ignore_ascii_case("System.json")
+            && let Ok(Some(key)) = detect_key_from_path(entry.path())
+        {
             return Some(key);
         }
     }
@@ -78,17 +73,12 @@ pub(crate) fn discover_key(root: &Path) -> Option<String> {
             }
         }
     }
-    if let Ok(entries) = WalkDir::new(root)
-        .into_iter()
-        .collect::<Result<Vec<_>, _>>()
-    {
-        for entry in entries {
-            if entry.file_type().is_file()
-                && matches!(extension(entry.path()).as_str(), "rpgmvp" | "png_")
-                && let Ok(Some(key)) = detect_key_from_path(entry.path())
-            {
-                return Some(key);
-            }
+    for entry in WalkDir::new(root).into_iter().filter_map(Result::ok) {
+        if entry.file_type().is_file()
+            && matches!(extension(entry.path()).as_str(), "rpgmvp" | "png_")
+            && let Ok(Some(key)) = detect_key_from_path(entry.path())
+        {
+            return Some(key);
         }
     }
     None

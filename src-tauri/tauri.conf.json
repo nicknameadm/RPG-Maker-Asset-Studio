@@ -2,9 +2,33 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "RPG Maker 资源工坊",
   "mainBinaryName": "RPG Maker 资源工坊",
-  "version": "1.0.0",
+  "version": "../package.json",
   "identifier": "org.rpgmaker.resourceworkshop",
-  "build": { "beforeDevCommand": "npm run dev", "devUrl": "http://localhost:1420", "beforeBuildCommand": "npm run build:web", "frontendDist": "../dist" },
-  "app": { "windows": [{ "title": "RPG Maker 资源工坊", "width": 1100, "height": 780, "minWidth": 760, "minHeight": 600 }], "security": { "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline';" } },
-  "bundle": { "active": false, "targets": "all", "icon": ["icons/icon.ico"] }
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build:web",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "RPG Maker 资源工坊",
+        "width": 1100,
+        "height": 780,
+        "minWidth": 760,
+        "minHeight": 600
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline';"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "targets": "all",
+    "icon": [
+      "icons/icon.ico"
+    ]
+  }
 }

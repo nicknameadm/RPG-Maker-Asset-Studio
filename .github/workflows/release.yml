@@ -39,9 +39,9 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $tag = "${{ github.ref_name }}"
-          $version = (Get-Content "src-tauri/tauri.conf.json" -Raw -Encoding UTF8 | ConvertFrom-Json).version
+          $version = (Get-Content "package.json" -Raw -Encoding UTF8 | ConvertFrom-Json).version
           if ("v$version" -ne $tag) {
-            throw "Tag $tag does not match src-tauri/tauri.conf.json version $version"
+            throw "Tag $tag does not match package.json version $version"
           }
           $exe = "src-tauri\target\release\RPG Maker 资源工坊.exe"
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {

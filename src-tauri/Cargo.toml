@@ -1,6 +1,7 @@
 [package]
 name = "rpgmaker-workshop"
-version = "1.0.0"
+# 应用版本的唯一来源是根目录 package.json，由 tauri.conf.json 的 version 字段直接引用。
+# 这里不单独维护版本号（Cargo 默认 0.0.0），仅作 Rust 包占位。
 description = "RPG Maker 资源工坊 — RPG Maker MV/MZ 资源解密、加密与恢复"
 authors = ["外号网管"]
 edition = "2024"

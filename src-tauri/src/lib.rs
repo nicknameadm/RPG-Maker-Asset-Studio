@@ -1,6 +1,7 @@
 mod commands;
 mod engine;
 mod model;
+mod pools;
 mod processing;
 mod scheduler;
 mod sources;
@@ -26,6 +27,7 @@ pub fn run() {
             commands::set_default_output_path,
             commands::update_queue_settings,
             commands::update_queue_key,
+            commands::get_queue_key,
             commands::retry_failed,
             commands::remove_queue,
             commands::clear_queues,

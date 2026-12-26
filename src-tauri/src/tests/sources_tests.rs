@@ -53,7 +53,7 @@ fn directory_sources_keep_root_prefix_and_auto_discover_decrypt_key() {
     let relatives: Vec<_> = groups[0]
         .tasks
         .iter()
-        .map(|task| task.relative.as_str())
+        .map(|task| task.relative.as_ref())
         .collect();
     assert!(relatives.contains(&"TestGame/img/a.rpgmvp"));
     assert!(!relatives.contains(&"TestGame/audio/theme.ogg"));
@@ -89,7 +89,7 @@ fn directory_sources_filter_by_mode_and_keep_explicit_key() {
     let relatives: Vec<_> = groups[0]
         .tasks
         .iter()
-        .map(|task| task.relative.as_str())
+        .map(|task| task.relative.as_ref())
         .collect();
     assert!(relatives.contains(&"EncryptGame/img/a.png"));
     assert!(relatives.contains(&"EncryptGame/audio/theme.ogg"));
@@ -152,10 +152,10 @@ fn direct_files_are_grouped_and_auto_detect_key_for_decrypt_only() {
     let relatives: Vec<_> = groups[0]
         .tasks
         .iter()
-        .map(|task| task.relative.as_str())
+        .map(|task| task.relative.as_ref())
         .collect();
     assert_eq!(relatives, vec!["a.rpgmvp"]);
-    assert_eq!(groups[0].tasks[0].path, encrypted);
+    assert_eq!(groups[0].tasks[0].path.as_ref(), &encrypted);
 
     let isolated = tempdir().unwrap();
     let isolated_audio = isolated.path().join("theme.ogg");

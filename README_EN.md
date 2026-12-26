@@ -37,7 +37,7 @@ Technically, this project was rewritten by its author (外号网管 / nicknamead
 | **Decrypt** | `.rpgmvp` / `.png_`, `.rpgmvo` / `.ogg_`, `.rpgmvm` / `.m4a_` | Standard `.png` / `.ogg` / `.m4a` | Only encrypted files by default (plain files can be stream-copied optionally). Leave the key empty to restore a PNG header without a key; audio needs a key |
 | **Encrypt** | `.png`, `.ogg`, `.m4a` | MV: `.rpgmvp` / `.rpgmvo` / `.rpgmvm`<br>MZ: `.png_` / `.ogg_` / `.m4a_` | Needs a key; target engine MV or MZ |
 
-- The old "Restore" mode is merged into Decrypt: decrypt a PNG with an empty key and the first 32 bytes of the encrypted header are replaced with the standard PNG header — no key needed. Audio still requires a key.
+- The old "Restore" mode is merged into Decrypt: decrypt a PNG with an empty key and the first 16 bytes of the encrypted header are replaced with the standard PNG header — no key needed. Audio still requires a key.
 - No previews are generated during processing; results go straight into the destination folder or ZIP, which keeps things fast and memory-light.
 
 ### Key detection
@@ -46,24 +46,31 @@ The key is the hex string in the game's `System.json` (`encryptionKey` field, at
 
 - paste it yourself;
 - click **Detect System.json** and pick the file;
-- or leave it empty and just add files — in Decrypt mode the app searches for `System.json` around the game folder (up to 5 levels up or down), then tries to derive the key from an encrypted PNG header.
+- or leave it empty and just add files — in Decrypt mode the app first checks common locations in the game folder and up to 5 ancestor folders (`data/System.json`, `www/data/System.json`, `System.json` at the root), then walks up to 5 levels below the folder; if that still fails, it scans the folder for encrypted PNGs and derives the key from their file header (directly added files try their own header first).
 
-Without a key: plain files are still copied, encrypted files fail individually with a hint. Fill in the key and hit **Retry failed**. Encrypt mode requires a key up front and never searches for one.
+Without a key: with the ALL-files scope, plain files are still copied and encrypted files fail individually with a hint. Fill in the key and hit **Retry failed**. Encrypt mode never searches for a key automatically — enter one first; if left empty, tasks fail with a hint and can be retried after filling it in.
 
 ### Multiple queues
 
 - Each selected folder becomes its own queue; files selected together form one "Selected files" queue.
 - Each queue can start, pause, resume, cancel, remove, and retry failed items; **Start sequentially** runs every queue in one go.
+- The default output location can be set at the top of the queue pane: queues without their own output path follow it (ZIP output becomes `<default>\<queue name>.zip`), and clicking a queue's output path overrides it for that queue only.
 - A queue freezes its file list and settings when it starts — later changes don't affect running queues.
-- Pausing finishes writing the current file safely, and resuming never reprocesses completed files.
+- All folder queues share one global worker pool (thread count is twice the CPU parallelism, clamped to 4–8); each folder queue keeps up to 8 files in flight and refills a slot as soon as one finishes, while ZIP queues write sequentially. At most 2 queues are active per disk (drive letter or volume) at a time; extra queues wait their turn.
+- Pausing waits for files already in flight to finish writing safely, and resuming never reprocesses completed files.
 - Cancelling a folder queue deletes the files it has written (unrelated files in the output folder are untouched) and resets every task to pending; restarting processes everything from scratch. A ZIP queue is one unit — cancelling discards the temp archive, and retrying rebuilds the whole ZIP.
 
 ### Output and reliability
 
 - Two output modes: **Folder** (keeps directory structure) and **ZIP** (written incrementally, finalized only when everything succeeds).
-- Files are written as `.incomplete` temp files and renamed on success — a failure never leaves half a file behind.
+- New output files are streamed straight to their destination path (no per-file temp file plus rename). If the destination already exists, the output is written to an `.incomplete` temp file next to it and renamed over it on success — a failure never leaves half a file behind or damages an existing file.
 - Streaming I/O with bounded buffers: no asset is ever loaded into memory whole.
 - Input files are read-only, and one failed file never blocks the rest.
+
+### Interface and theme
+
+- The theme button in the header cycles through System / Light / Dark. System is the default and follows OS light/dark changes live; choosing Light or Dark is remembered, and switching back to System clears the preference.
+- Simplified Chinese and English can be switched instantly.
 
 ## Quick start
 
@@ -118,7 +125,7 @@ Daily operations are the five launchers in the repository root — just double-c
 | `安装依赖.bat` | Checks the Node.js / Rust toolchain, then runs `npm ci` + `cargo fetch` |
 | `调试.bat` | Opens the Tauri desktop window for debugging, with frontend hot reload |
 | `测试.bat` | Runs Node boundary tests + Rust unit tests |
-| `构建.bat` | Auto-installs missing dependencies, then tests and builds the single-file EXE |
+| `构建.bat` | Auto-installs missing dependencies, runs the Node boundary tests, then builds the single-file EXE (Rust unit tests are run by `测试.bat`) |
 | `清理.bat` | Removes all regenerable outputs (`node_modules`, `dist`, `target`, …) |
 
 If you prefer the command line, the corresponding scripts are `scripts/install.ps1`, `debug.ps1`, `test.ps1`, `build.ps1`, and `cleanup.ps1`; for debugging you can also run `npm run dev:desktop` (`npm run dev` starts the frontend only — file dialogs and queues don't work in a plain browser).
@@ -126,7 +133,7 @@ If you prefer the command line, the corresponding scripts are `scripts/install.p
 The build output is:
 
 ```text
-src-tauri/target/release/RPG Maker Asset Studio.exe
+src-tauri/target/release/RPG Maker 资源工坊.exe
 ```
 
 It's a single portable file, but the target machine needs WebView2 Runtime. The Tauri bundler is disabled (`bundle.active = false`), so no installer is produced. The first build compiles all Rust dependencies and is slow; later builds are incremental.
@@ -141,21 +148,23 @@ RPG Maker Asset Studio/
 ├─ src/                       React + TypeScript frontend
 │  ├─ App.tsx                 Page composition
 │  ├─ api.ts                  Tauri command / event wrappers
-│  ├─ components/ hooks/ lib/ UI components, state hooks, dialogs, progress
+│  ├─ components/ hooks/ lib/ UI components, state hooks, snapshot merging, dialogs, progress
 │  └─ styles/                 Styles
 ├─ src-tauri/                 Tauri 2 / Rust backend
 │  ├─ src/commands.rs         Tauri commands and progress events
 │  ├─ src/engine.rs           Queue state transitions
-│  ├─ src/scheduler.rs        Threads and global scheduling
+│  ├─ src/pools.rs            Global file worker pool and per-device queue limiting
+│  ├─ src/scheduler.rs        Queue launch and global sequential scheduling
 │  ├─ src/worker.rs           Queue execution, cancellation, ZIP rollback
 │  ├─ src/sources.rs          Path scanning and automatic key discovery
 │  ├─ src/processing/         Format, key, codec, storage pipeline
 │  └─ tauri.conf.json         Window, CSP, and build configuration
 ├─ tests/business.test.mjs    Frontend/backend boundary test
+├─ tests/engineState.test.mjs Snapshot merger unit tests (frontend)
 └─ docs/                      Release notes, architecture and queue rules (Chinese)
 ```
 
-Architecture in one sentence: the frontend only renders snapshots and sends commands; queue state and scheduling live entirely in the Rust backend.
+Architecture in one sentence: the frontend sends commands, subscribes to snapshots and incremental progress events, and merges them locally; queue rules, scheduling, and concurrency control live entirely in the Rust backend.
 
 ```mermaid
 flowchart LR
@@ -163,9 +172,11 @@ flowchart LR
     CMD --> ENGINE["Queue state engine.rs"]
     CMD --> SCHED["Global scheduling scheduler.rs"]
     SCHED --> WORKER["Queue execution worker.rs"]
-    WORKER --> PROC["File pipeline processing/"]
+    WORKER --> POOLS["Global worker pool pools.rs"]
+    POOLS --> PROC["File pipeline processing/"]
     PROC --> OUT[("Output folder / ZIP")]
-    WORKER -->|"queue-progress event"| UI
+    WORKER -->|"queue-progress incremental events"| UI
+    CMD -->|"engine-state snapshot events"| UI
 ```
 
 More details in [Architecture and queue rules](docs/架构与队列规则.md) and [Release notes](docs/发布说明.md) (both in Chinese).

@@ -12,13 +12,13 @@ use tempfile::tempdir;
 use super::{make_queue, make_task};
 use crate::{
     engine,
-    model::{AppState, Mode, OutputMode, Queue, QueueSnapshot, QueueStatus, Task, TaskState},
+    model::{AppState, Mode, OutputMode, Queue, QueueDelta, QueueStatus, Task, TaskState},
     processing::stream_transform,
     scheduler,
     worker::{self, ProgressSink, zip_compression},
 };
 
-type RecordedEvent = (String, QueueSnapshot, Option<String>);
+type RecordedEvent = (String, QueueDelta, Option<String>);
 
 #[derive(Clone, Default)]
 struct RecordingSink {
@@ -32,11 +32,11 @@ impl RecordingSink {
 }
 
 impl ProgressSink for RecordingSink {
-    fn emit(&self, queue_id: &str, view: QueueSnapshot, file: Option<String>) {
+    fn emit(&self, queue_id: &str, delta: QueueDelta, file: Option<String>) {
         self.events
             .lock()
             .unwrap()
-            .push((queue_id.to_string(), view, file));
+            .push((queue_id.to_string(), delta, file));
     }
 
     fn emit_engine_state(&self, _: crate::model::EngineSnapshot) {}
@@ -53,8 +53,8 @@ fn write_file(path: &Path, content: &[u8]) {
 
 fn task_for(path: &Path, relative: &str) -> Task {
     Task {
-        path: path.to_path_buf(),
-        relative: relative.to_string(),
+        path: Arc::new(path.to_path_buf()),
+        relative: Arc::from(relative),
         copy_only: false,
         state: TaskState::Pending,
     }
@@ -62,8 +62,8 @@ fn task_for(path: &Path, relative: &str) -> Task {
 
 fn copy_task_for(path: &Path, relative: &str) -> Task {
     Task {
-        path: path.to_path_buf(),
-        relative: relative.to_string(),
+        path: Arc::new(path.to_path_buf()),
+        relative: Arc::from(relative),
         copy_only: true,
         state: TaskState::Pending,
     }
@@ -109,7 +109,12 @@ fn scheduler_restarts_cancelled_queue_after_previous_worker_exits() {
     let old_worker_state = state.clone();
     let old_worker = std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_millis(40));
-        old_worker_state.lock().active_workers.remove("restart");
+        {
+            let mut data = old_worker_state.lock();
+            data.active_workers.remove("restart");
+        }
+        // 真实 worker 在 WorkerRegistration::drop 中通知等待者；测试中的旧 worker 也需照做。
+        old_worker_state.notify_changed();
     });
     let sink = Arc::new(RecordingSink::default());
 
@@ -275,7 +280,7 @@ fn folder_worker_pool_reuses_workers_across_multiple_batches() {
         .into_iter()
         .filter(|event| event.2.is_some())
         .collect();
-    assert_eq!(progress_events.len(), 5);
+    assert_eq!(progress_events.len(), 17);
     assert_eq!(progress_events.last().unwrap().1.processed, 17);
 }
 
@@ -346,6 +351,75 @@ fn worker_writes_zip_queue_and_renames_the_temporary_archive() {
     assert_eq!(events[1].1.processed, 2);
     assert_eq!(events[2].1.status, QueueStatus::Completed);
     assert_eq!(events[2].2, None);
+}
+
+#[test]
+fn worker_decrypt_all_files_skips_duplicate_zip_entries() {
+    let directory = tempdir().unwrap();
+    let source_plain = directory.path().join("plain-input.png");
+    let plaintext = b"decrypted-pointer-image-payload";
+    write_file(&source_plain, plaintext);
+    let mut encrypted = Vec::new();
+    stream_transform(&source_plain, &mut encrypted, &Mode::Encrypt, KEY, false).unwrap();
+    let encrypted_path =
+        directory
+            .path()
+            .join("input/TestGame/www/img/pictures/PointerGuu.rpgmvp");
+    let plain_copy_path =
+        directory
+            .path()
+            .join("input/TestGame/www/img/pictures/PointerGuu.png");
+    write_file(&encrypted_path, &encrypted);
+    write_file(&plain_copy_path, b"plain copy shadowed by the decrypted resource");
+
+    let root = directory.path().join("input/TestGame");
+    let groups = crate::sources::collect_source_groups(
+        vec![root.to_string_lossy().into_owned()],
+        &Mode::Decrypt,
+        "",
+        &crate::model::FileScope::All,
+    );
+    let mut data = crate::model::EngineData::default();
+    engine::push_source_groups(
+        &mut data,
+        groups,
+        &Mode::Decrypt,
+        &OutputMode::Zip,
+        "mv",
+        &crate::model::FileScope::All,
+    );
+    assert_eq!(data.queues.len(), 1);
+    assert_eq!(data.queues[0].view.total, 1);
+    let queue_id = data.queues[0].view.id.clone();
+    let state = AppState::default();
+    state.lock().queues = data.queues;
+    let output_dir = directory.path().join("output");
+    fs::create_dir_all(&output_dir).unwrap();
+
+    let sink = prepare_and_run(&state, &queue_id, &output_dir, Some(KEY));
+
+    {
+        let data = state.lock();
+        let queue = &data.queues[0];
+        assert_eq!(queue.view.status, QueueStatus::Completed);
+        assert_eq!(queue.view.processed, 1);
+        assert_eq!(queue.view.failed, 0);
+        assert!(queue.view.errors.is_empty());
+    }
+    let final_zip = output_dir.join("TestGame.zip");
+    let mut archive = zip::ZipArchive::new(File::open(final_zip).unwrap()).unwrap();
+    assert_eq!(archive.len(), 1);
+    let mut decrypted = Vec::new();
+    archive
+        .by_name("TestGame/www/img/pictures/PointerGuu.png")
+        .unwrap()
+        .read_to_end(&mut decrypted)
+        .unwrap();
+    assert_eq!(decrypted, plaintext);
+    assert_eq!(
+        sink.events().last().unwrap().1.status,
+        QueueStatus::Completed
+    );
 }
 
 #[test]
@@ -621,3 +695,4 @@ fn worker_discards_zip_and_resets_successful_tasks_after_a_failure() {
     assert_eq!(events[1].1.status, QueueStatus::Cancelled);
     assert_eq!(events[1].2.as_deref(), Some("TestGame/b.rpgmvp"));
 }
+

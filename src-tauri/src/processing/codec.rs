@@ -1,4 +1,5 @@
 use std::{
+    cell::RefCell,
     fs::File,
     io::{Read, Write},
     path::Path,
@@ -9,21 +10,29 @@ use crate::model::Mode;
 use super::formats::{HEADER_LEN, PNG_HEADER, extension, output_name};
 use super::keys::{fake_header, key_bytes, xor_prefix};
 
+/// 128 KiB 在 Windows 上是实测吞吐与缓存占用的平衡点；缓冲区按工作线程复用，
+/// 避免每个文件都在栈上分配并清零一大块内存。
 pub(crate) const STREAM_BUFFER_SIZE: usize = 128 * 1024;
 
+thread_local! {
+    static COPY_BUFFER: RefCell<Vec<u8>> = RefCell::new(vec![0u8; STREAM_BUFFER_SIZE]);
+}
+
 pub(crate) fn copy_to_end<R: Read, W: Write>(reader: &mut R, writer: &mut W) -> Result<(), String> {
-    let mut buffer = [0u8; STREAM_BUFFER_SIZE];
-    loop {
-        let count = reader
-            .read(&mut buffer)
-            .map_err(|error| error.to_string())?;
-        if count == 0 {
-            return Ok(());
+    COPY_BUFFER.with(|buffer| {
+        let mut buffer = buffer.borrow_mut();
+        loop {
+            let count = reader
+                .read(&mut buffer[..])
+                .map_err(|error| error.to_string())?;
+            if count == 0 {
+                return Ok(());
+            }
+            writer
+                .write_all(&buffer[..count])
+                .map_err(|error| error.to_string())?;
         }
-        writer
-            .write_all(&buffer[..count])
-            .map_err(|error| error.to_string())?;
-    }
+    })
 }
 
 /// 在固定大小缓冲区中完成转换，避免把整个资源文件读入内存。

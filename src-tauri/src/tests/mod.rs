@@ -3,14 +3,14 @@ mod processing_tests;
 mod sources_tests;
 mod worker_tests;
 
-use std::path::PathBuf;
+use std::{path::PathBuf, sync::Arc};
 
 use crate::model::{Mode, OutputMode, Queue, QueueSnapshot, QueueStatus, Task, TaskState};
 
 pub(super) fn make_task(name: &str, state: TaskState) -> Task {
     Task {
-        path: PathBuf::from(name),
-        relative: name.to_string(),
+        path: Arc::new(PathBuf::from(name)),
+        relative: Arc::from(name),
         copy_only: false,
         state,
     }
@@ -41,7 +41,7 @@ pub(super) fn make_queue(
             target_version: "mv".to_string(),
             output_mode,
             file_scope: crate::model::FileScope::Encrypted,
-            key: String::new(),
+            key_masked: String::new(),
             has_key: false,
             key_provided: false,
             output_path: None,
@@ -51,6 +51,8 @@ pub(super) fn make_queue(
             processed,
             failed,
             errors: Vec::new(),
+            revision: 0,
+            scanning: false,
         },
         tasks,
         key: String::new(),
@@ -60,5 +62,6 @@ pub(super) fn make_queue(
         file_scope: crate::model::FileScope::Encrypted,
         source_paths: Vec::new(),
         written_outputs: Default::default(),
+        scanning: false,
     }
 }

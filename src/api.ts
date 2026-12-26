@@ -13,11 +13,20 @@ export interface AddSourcesRequest {
 
 export interface QueueSnapshot {
   id: string; name: string; source: string; mode: Mode; targetVersion: TargetVersion; outputMode: OutputMode;
-  fileScope: FileScope; key: string; hasKey: boolean; keyProvided: boolean; outputPath: string | null; usesDefaultOutput: boolean;
+  fileScope: FileScope; keyMasked: string; hasKey: boolean; keyProvided: boolean; outputPath: string | null; usesDefaultOutput: boolean;
   status: QueueStatus; total: number; processed: number; failed: number; errors: string[];
+  revision: number; scanning: boolean;
 }
-export interface EngineSnapshot { queues: QueueSnapshot[]; globalPaused: boolean; globalRunning: boolean; defaultOutputPath: string | null; }
-export interface ProgressEvent { queueId: string; snapshot: QueueSnapshot; file?: string; }
+/** 不变部分 + 版本号。事件只携带 `QueueDelta`，命令响应携带完整快照。 */
+export interface EngineSnapshot {
+  revision: number; queues: QueueSnapshot[]; globalPaused: boolean; globalRunning: boolean; defaultOutputPath: string | null;
+}
+/** 只包含队列中会变化的字段；`errors` 为 null 表示错误列表没有变化。 */
+export interface QueueDelta {
+  revision: number; status: QueueStatus; total: number; processed: number; failed: number;
+  errors: string[] | null; scanning: boolean;
+}
+export interface ProgressEvent { revision: number; queueId: string; delta: QueueDelta; file?: string; }
 
 export const api = {
   state: () => invoke<EngineSnapshot>('get_state'),
@@ -33,6 +42,7 @@ export const api = {
   updateQueueSettings: (queueId: string, outputMode: OutputMode, fileScope: FileScope, targetVersion: TargetVersion) =>
     invoke<EngineSnapshot>('update_queue_settings', { queueId, outputMode, fileScope, targetVersion }),
   updateQueueKey: (queueId: string, key: string) => invoke<EngineSnapshot>('update_queue_key', { queueId, key }),
+  getQueueKey: (queueId: string) => invoke<string>('get_queue_key', { queueId }),
   retry: (queueId: string, key: string) => invoke<EngineSnapshot>('retry_failed', { queueId, key }),
   globalPause: () => invoke<EngineSnapshot>('global_pause'),
   globalResume: () => invoke<EngineSnapshot>('global_resume'),

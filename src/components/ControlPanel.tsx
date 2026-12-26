@@ -61,6 +61,7 @@ export function ControlPanel({
         onChange={onKeyChange}
         detecting={detecting}
         onDetect={onDetect}
+        optional={mode === 'decrypt'}
       />
 
       <OutputSelector t={t} outputMode={outputMode} onChange={onOutputModeChange} />

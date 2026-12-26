@@ -9,10 +9,7 @@ interface NoticeProps {
 
 export function Notice({ notice, closeLabel, onDismiss }: NoticeProps) {
   return (
-    <div
-      className={`notice${notice.tone === 'error' ? ' is-error' : ''}`}
-      role={notice.tone === 'error' ? 'alert' : 'status'}
-    >
+    <div className={`notice${notice.tone === 'error' ? ' is-error' : ''}`}>
       <Icon name={notice.tone === 'error' ? 'alert' : 'info'} size={16} />
       <span>{notice.message}</span>
       <button type="button" className="notice-close" onClick={onDismiss} aria-label={closeLabel}>
