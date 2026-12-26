@@ -1,0 +1,103 @@
+/* ---------- 按钮视觉层级：主操作 / 次操作 / 柔和操作 / 安静操作 / 警示操作 ---------- */
+
+.btn {
+  min-width: 0;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.btn svg {
+  flex: 0 0 auto;
+}
+
+.btn-primary {
+  color: var(--primary-contrast);
+  background: linear-gradient(180deg, var(--primary) 0%, var(--primary-strong) 100%);
+  box-shadow: 0 6px 14px -7px rgba(79, 95, 214, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--primary-hover) 0%, var(--primary) 100%);
+}
+
+.btn-outline {
+  color: var(--text-2);
+  background: var(--card);
+  border-color: var(--border-strong);
+}
+
+.btn-outline:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface-2);
+  border-color: var(--text-3);
+}
+
+.btn-soft {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.btn-soft:hover:not(:disabled) {
+  background: var(--accent-soft-2);
+  border-color: var(--accent);
+}
+
+.btn-ghost {
+  color: var(--text-3);
+  background: transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.btn-quiet-danger:hover:not(:disabled) {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.btn-warn {
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+}
+
+.btn-warn:hover:not(:disabled) {
+  border-color: var(--warning);
+}
+
+.btn-sm {
+  height: 32px;
+  padding: 0 11px;
+  gap: 6px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.add-actions .btn {
+  width: 100%;
+  padding: 0 10px;
+}

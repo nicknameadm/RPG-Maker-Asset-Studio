@@ -1,0 +1,69 @@
+:root {
+  /* Follows the OS unless data-theme is set to light or dark on <html>. */
+  color-scheme: light dark;
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-mono: "Cascadia Code", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+
+  --bg: light-dark(#eef1f7, #0b0e15);
+  --bg-glow-1: light-dark(rgba(86, 104, 232, 0.16), rgba(92, 108, 255, 0.2));
+  --bg-glow-2: light-dark(rgba(38, 166, 156, 0.11), rgba(26, 172, 162, 0.1));
+
+  --panel: light-dark(#ffffff, #111622);
+  --card: light-dark(#ffffff, #161c2a);
+  --surface-2: light-dark(#f5f7fb, #181f2e);
+  --surface-3: light-dark(#e8ecf4, #242d42);
+  --tile-bg: light-dark(#ffffff, #222a3d);
+  --tile-hover: light-dark(rgba(25, 34, 60, 0.045), rgba(255, 255, 255, 0.045));
+
+  --border: light-dark(#e1e6f0, #232c3e);
+  --border-strong: light-dark(#cfd7e6, #364158);
+  --drop-border: light-dark(#c3cde0, #3b4861);
+
+  --text: light-dark(#182031, #eef2fa);
+  --text-2: light-dark(#4e596e, #adb7cb);
+  --text-3: light-dark(#657086, #8793ab);
+
+  --primary: light-dark(#4f5fd6, #5968e6);
+  --primary-strong: light-dark(#4352c3, #4b5ad2);
+  --primary-hover: light-dark(#5869e2, #6575f1);
+  --primary-contrast: #ffffff;
+
+  --accent: light-dark(#4655cc, #a0adff);
+  --accent-soft: light-dark(#eef0ff, rgba(110, 125, 255, 0.15));
+  --accent-soft-2: light-dark(#e1e5ff, rgba(110, 125, 255, 0.25));
+  --accent-border: light-dark(rgba(70, 85, 204, 0.28), rgba(160, 173, 255, 0.34));
+
+  --success: light-dark(#0d8059, #68d9a9);
+  --success-bg: light-dark(#e6f6ef, rgba(52, 199, 142, 0.13));
+  --success-border: light-dark(#b9e3d0, rgba(104, 217, 169, 0.24));
+  --warning: light-dark(#a25e06, #f2bc68);
+  --warning-bg: light-dark(#fff3e0, rgba(245, 166, 35, 0.13));
+  --warning-border: light-dark(#f2d8ad, rgba(242, 188, 104, 0.25));
+  --danger: light-dark(#b93d37, #ff9890);
+  --danger-bg: light-dark(#fdeeed, rgba(248, 113, 113, 0.13));
+  --danger-border: light-dark(#f4c9c6, rgba(255, 152, 144, 0.26));
+
+  --progress-track: light-dark(#e6eaf3, #242d42);
+  --scrollbar: light-dark(#c5cfdf, #364158);
+  --scrollbar-hover: light-dark(#a9b6cc, #4b5873);
+
+  --shadow-panel: light-dark(0 22px 48px -28px rgba(31, 45, 92, 0.3), 0 24px 55px -28px rgba(0, 0, 0, 0.75)), light-dark(0 2px 8px rgba(31, 45, 92, 0.04), 0 2px 10px rgba(0, 0, 0, 0.2));
+  --shadow-raised: light-dark(0 1px 2px rgba(24, 32, 49, 0.06), 0 1px 2px rgba(0, 0, 0, 0.35)), light-dark(0 5px 12px -6px rgba(24, 32, 49, 0.18), 0 6px 14px -7px rgba(0, 0, 0, 0.55));
+  --shadow-card: light-dark(0 1px 2px rgba(24, 32, 49, 0.03), 0 1px 2px rgba(0, 0, 0, 0.2));
+  --focus-ring: 0 0 0 3px light-dark(rgba(79, 95, 214, 0.18), rgba(137, 150, 255, 0.25));
+  --empty-glow: light-dark(0 16px 30px -20px rgba(70, 85, 204, 0.65), 0 16px 32px -18px rgba(0, 0, 0, 0.8));
+
+  --notice-bg: light-dark(#1c2438, #242e4a);
+  --notice-text: light-dark(#f1f4ff, #eff2ff);
+  --notice-border: light-dark(rgba(255, 255, 255, 0.1), rgba(160, 173, 255, 0.2));
+  --notice-accent: light-dark(#9fabff, #a0adff);
+  --notice-muted: light-dark(#b4bfdc, #b3bfdb);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
