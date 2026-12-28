@@ -22,6 +22,8 @@ test('应用版本只维护 package.json，其余位置引用或由工具生成'
 
   assert.match(read('src-tauri/build.rs'), /rerun-if-changed=\.\.\/package\.json/);
   const workflow = read('.github/workflows/release.yml');
+  assert.match(workflow, /ref:\s*master/);
   assert.doesNotMatch(workflow, /"v\$version"\s+-ne\s+\$tag/);
   assert.match(workflow, /default:\s*latest/);
+  assert.match(workflow, /gh release upload \$tag .*--clobber/);
 });
