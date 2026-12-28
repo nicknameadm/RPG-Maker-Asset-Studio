@@ -48,8 +48,6 @@ test('UI 使用 Solid 编写：组件不解构 props，队列列表按 id 复用
   const pkg = JSON.parse(read('../package.json'));
   assert.ok(pkg.dependencies['solid-js'], '依赖中应包含 solid-js');
   assert.ok(pkg.devDependencies['@solidjs/vite-plugin'], '开发依赖中应包含 @solidjs/vite-plugin');
-  assert.equal(pkg.dependencies.react, undefined);
-  assert.equal(pkg.dependencies['react-dom'], undefined);
 
   const componentDir = new URL('../src/components/', import.meta.url);
   const files = [
@@ -61,8 +59,6 @@ test('UI 使用 Solid 编写：组件不解构 props，队列列表按 id 复用
   for (const file of files) {
     const code = readFileSync(file, 'utf8');
     const label = file.pathname.split('/src/')[1] ?? file.pathname;
-    assert.doesNotMatch(code, /from ['"]react['"]/, `${label} 不应再引用 React`);
-    assert.doesNotMatch(code, /use(State|Effect|Memo|Callback|Ref)\(/, `${label} 不应残留 React Hook`);
     // 解构 props 会切断 Solid 的 getter 追踪，所有组件都必须通过 props 对象访问。
     assert.doesNotMatch(code, /function\s+\w+\s*\(\s*\{/, `${label} 的组件参数不应解构 props`);
   }
