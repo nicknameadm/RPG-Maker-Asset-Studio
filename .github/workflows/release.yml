@@ -53,13 +53,4 @@ jobs:
           New-Item -ItemType Directory -Force -Path $staging | Out-Null
           $asset = Join-Path $staging "RPG-Maker-Asset-Studio-$tag-windows-x64.exe"
           Copy-Item -LiteralPath $exe -Destination $asset -Force
-          gh release view $tag *> $null
-          if ($LASTEXITCODE -eq 0) {
-            $existing = gh release view $tag --json assets --jq '.assets[].name'
-            foreach ($name in $existing) {
-              if ($name) { gh release delete-asset $tag $name --yes }
-            }
-            gh release upload $tag $asset --clobber
-          } else {
-            gh release create $tag $asset --title "RPG Maker 资源工坊 $tag" --generate-notes --latest
-          }
+          gh release create $tag $asset --title "RPG Maker Asset Studio $tag" --generate-notes --latest
