@@ -12,14 +12,16 @@ jobs:
   release:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -29,8 +31,8 @@ jobs:
         run: npm ci
 
       - name: Build single-file desktop EXE
-        shell: powershell
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build.ps1
+        shell: pwsh
+        run: ./scripts/build.ps1
 
       - name: Publish GitHub Release
         shell: pwsh
