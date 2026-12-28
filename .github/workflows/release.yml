@@ -6,8 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag to build and upload
+        description: Release tag to build
         required: true
+        default: latest
         type: string
 
 permissions:
@@ -18,6 +19,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
 
       - uses: actions/setup-node@v6
         with:
@@ -46,16 +49,12 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
-          $version = (Get-Content "package.json" -Raw -Encoding UTF8 | ConvertFrom-Json).version
-          if ("v$version" -ne $tag) {
-            throw "Tag $tag does not match package.json version $version"
-          }
           $exe = "src-tauri\target\release\RPG Maker 资源工坊.exe"
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
             throw "Missing single-file EXE: $exe"
           }
           $staging = Join-Path $env:RUNNER_TEMP "release-asset"
           New-Item -ItemType Directory -Force -Path $staging | Out-Null
-          $asset = Join-Path $staging "RPG-Maker-Asset-Studio-$tag-windows-x64.exe"
+          $asset = Join-Path $staging "RPG-Maker-Asset-Studio-latest-windows-x64.exe"
           Copy-Item -LiteralPath $exe -Destination $asset -Force
           gh release upload $tag $asset --clobber
