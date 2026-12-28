@@ -3,6 +3,12 @@ name: Release
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and upload
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -39,7 +45,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = "Stop"
-          $tag = "${{ github.ref_name }}"
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
           $version = (Get-Content "package.json" -Raw -Encoding UTF8 | ConvertFrom-Json).version
           if ("v$version" -ne $tag) {
             throw "Tag $tag does not match package.json version $version"
@@ -52,4 +58,4 @@ jobs:
           New-Item -ItemType Directory -Force -Path $staging | Out-Null
           $asset = Join-Path $staging "RPG-Maker-Asset-Studio-$tag-windows-x64.exe"
           Copy-Item -LiteralPath $exe -Destination $asset -Force
-          gh release create $tag $asset --title "RPG Maker Asset Studio $tag" --generate-notes --latest
+          gh release upload $tag $asset --clobber
