@@ -3,6 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <style>
+      html,
+      body {
+        min-height: 100%;
+        margin: 0;
+        background: #eef1f7;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']),
+        html:not([data-theme='light']) body {
+          background: #0b0e15;
+        }
+      }
+      html[data-theme='dark'],
+      html[data-theme='dark'] body {
+        background: #0b0e15;
+      }
+    </style>
+    <script src="/theme-init.js"></script>
     <title>RPG Maker 资源工坊</title>
   </head>
   <body>

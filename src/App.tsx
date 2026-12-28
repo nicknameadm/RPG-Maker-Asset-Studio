@@ -22,7 +22,9 @@ export default function App() {
     const preference = themePreference();
     return preference === 'system'
       ? copy.themeSystem
-      : preference === 'light' ? copy.themeLight : copy.themeDark;
+      : preference === 'light'
+        ? copy.themeLight
+        : copy.themeDark;
   };
 
   const { notice, notify, clear: clearNotice } = useNotice();
@@ -67,7 +69,7 @@ export default function App() {
     ({ lang: currentLang, title }) => {
       document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
       document.title = title;
-    },
+    }
   );
 
   // 每次调用时读取最新的表单设置；useDragDrop 只在挂载时订阅一次，因此输入密钥不会反复重订阅拖放事件。
@@ -115,19 +117,37 @@ export default function App() {
     const file = await pickDetectionFile();
     return file ? detectKey(file) : null;
   };
-  const startFromCard = (queue: QueueSnapshot) => { void startQueue(queue.id); };
-  const startGlobal = () => { void globalStart(); };
-  const setGlobalPaused = (pause: boolean) => { void toggleGlobalPause(pause); };
-  const pauseFromCard = (queueId: string) => { void pauseQueue(queueId); };
-  const resumeFromCard = (queueId: string) => { void resumeQueue(queueId); };
-  const cancelFromCard = (queueId: string) => { void cancelQueue(queueId); };
-  const retryFromCard = (queueId: string) => { void retryQueue(queueId, key()); };
-  const removeFromCard = (queueId: string) => { void removeQueue(queueId); };
+  const startFromCard = (queue: QueueSnapshot) => {
+    void startQueue(queue.id);
+  };
+  const startGlobal = () => {
+    void globalStart();
+  };
+  const setGlobalPaused = (pause: boolean) => {
+    void toggleGlobalPause(pause);
+  };
+  const pauseFromCard = (queueId: string) => {
+    void pauseQueue(queueId);
+  };
+  const resumeFromCard = (queueId: string) => {
+    void resumeQueue(queueId);
+  };
+  const cancelFromCard = (queueId: string) => {
+    void cancelQueue(queueId);
+  };
+  const retryFromCard = (queueId: string) => {
+    void retryQueue(queueId, key());
+  };
+  const removeFromCard = (queueId: string) => {
+    void removeQueue(queueId);
+  };
   const pickDefaultOutput = async () => {
     try {
       const picked = await pickOutputPath();
       if (picked) await setDefaultOutputPath(picked);
-    } catch (error) { notify(String(error)); }
+    } catch (error) {
+      notify(String(error));
+    }
   };
   const pickQueueOutput = async (queueId: string) => {
     try {
@@ -142,7 +162,7 @@ export default function App() {
       queue.id,
       queue.outputMode === 'folder' ? 'zip' : 'folder',
       queue.fileScope,
-      queue.targetVersion,
+      queue.targetVersion
     );
   };
   const toggleQueueTarget = (queue: QueueSnapshot) => {
@@ -150,7 +170,7 @@ export default function App() {
       queue.id,
       queue.outputMode,
       queue.fileScope,
-      queue.targetVersion === 'mv' ? 'mz' : 'mv',
+      queue.targetVersion === 'mv' ? 'mz' : 'mv'
     );
   };
   const toggleQueueScope = (queue: QueueSnapshot) => {
@@ -158,13 +178,15 @@ export default function App() {
       queue.id,
       queue.outputMode,
       queue.fileScope === 'all' ? 'encrypted' : 'all',
-      queue.targetVersion,
+      queue.targetVersion
     );
   };
   const editQueueKey = (queueId: string, nextKey: string) => {
     void updateQueueKey(queueId, nextKey);
   };
-  const clearAllQueues = () => { void clearQueues(); };
+  const clearAllQueues = () => {
+    void clearQueues();
+  };
 
   return (
     <main>

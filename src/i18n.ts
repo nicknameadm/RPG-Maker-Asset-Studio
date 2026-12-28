@@ -180,7 +180,8 @@ const en: Copy = {
   failed: 'failed',
   errors: 'Error details',
   emptyTitle: 'No processing queues yet',
-  emptyDesc: 'Choose a mode on the left and add a game folder or resource files. Each batch will appear here as a queue.',
+  emptyDesc:
+    'Choose a mode on the left and add a game folder or resource files. Each batch will appear here as a queue.',
   step1: 'Pick a mode',
   step2: 'Add game assets',
   step3: 'Start a queue',

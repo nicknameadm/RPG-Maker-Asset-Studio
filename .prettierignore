@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+target/
+
+# Tauri
+src-tauri/target/
+src-tauri/gen/
+
+# Lock files & logs
+package-lock.json
+*.log
+
+# Docs
+CHANGELOG.md

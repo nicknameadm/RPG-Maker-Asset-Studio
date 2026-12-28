@@ -17,9 +17,15 @@ test('前端项目把队列控制交给 Rust command，而不是在组件中复�
   assert.match(source, /clear_queues/);
   assert.match(source, /targetVersion: TargetVersion/);
   // 快照只带密钥掩码与版本号，进度事件只带增量字段，完整密钥按需读取。
-  assert.match(source, /keyMasked: string; hasKey: boolean; keyProvided: boolean; outputPath: string \| null/);
+  assert.match(
+    source,
+    /keyMasked:\s*string;\s*hasKey:\s*boolean;\s*keyProvided:\s*boolean;\s*outputPath:\s*string\s*\|\s*null/
+  );
   assert.match(source, /export interface QueueDelta/);
-  assert.match(source, /export interface ProgressEvent \{ revision: number; queueId: string; delta: QueueDelta; file\?: string; \}/);
+  assert.match(
+    source,
+    /export interface ProgressEvent\s*\{\s*revision:\s*number;\s*queueId:\s*string;\s*delta:\s*QueueDelta;\s*file\?:\s*string;\s*\}/
+  );
   assert.match(source, /invoke<string>\('get_queue_key'/);
   assert.doesNotMatch(source, /fileScope: FileScope; key: string;/);
   assert.match(queueCard, /props\.queue\.mode === 'encrypt'/);
@@ -53,7 +59,9 @@ test('UI 使用 Solid 编写：组件不解构 props，队列列表按 id 复用
   const files = [
     new URL('../src/App.tsx', import.meta.url),
     new URL('../src/icons.tsx', import.meta.url),
-    ...readdirSync(componentDir).filter((name) => name.endsWith('.tsx')).map((name) => new URL(name, componentDir)),
+    ...readdirSync(componentDir)
+      .filter((name) => name.endsWith('.tsx'))
+      .map((name) => new URL(name, componentDir)),
   ];
 
   for (const file of files) {
@@ -75,5 +83,8 @@ test('UI 使用 Solid 编写：组件不解构 props，队列列表按 id 复用
   assert.match(app, /useDragDrop\(addPaths\)/);
   assert.match(app, /createMemo\(\(\) => summarizeProgress\(snapshot\(\)\.queues\)\)/);
   assert.match(read('../src/hooks/useDragDrop.ts'), /onSettled\(/);
-  assert.match(read('../src/index.tsx'), /render\(\(\) => <App \/>, document\.getElementById\('root'\)!\)/);
+  assert.match(
+    read('../src/index.tsx'),
+    /render\(\(\) => <App \/>, document\.getElementById\('root'\)!\)/
+  );
 });

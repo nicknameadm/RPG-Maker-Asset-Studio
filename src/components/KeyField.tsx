@@ -17,9 +17,16 @@ export function KeyField(props: KeyFieldProps) {
       <div class="label-row">
         <label for="key-input" class="field-label">
           {props.t.keyLabel}
-          <span class={`optional-tag${optional() ? '' : ' is-required'}`}>{optional() ? props.t.optional : props.t.required}</span>
+          <span class={`optional-tag${optional() ? '' : ' is-required'}`}>
+            {optional() ? props.t.optional : props.t.required}
+          </span>
         </label>
-        <button type="button" class="detect-button" onClick={() => props.onDetect()} disabled={props.detecting}>
+        <button
+          type="button"
+          class="detect-button"
+          onClick={() => props.onDetect()}
+          disabled={props.detecting}
+        >
           <Icon name="scan" size={14} />
           <span>{props.detecting ? props.t.detecting : props.t.detect}</span>
         </button>

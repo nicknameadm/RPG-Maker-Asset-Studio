@@ -16,14 +16,16 @@ interface AppHeaderProps {
 
 function themeIcon(preference: ThemePreference) {
   if (preference === 'system') return 'monitor' as const;
-  return preference === 'dark' ? 'moon' as const : 'sun' as const;
+  return preference === 'dark' ? ('moon' as const) : ('sun' as const);
 }
 
 export function AppHeader(props: AppHeaderProps) {
   return (
     <header class="app-header">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true"><Icon name="gem" size={20} /></span>
+        <span class="brand-mark" aria-hidden="true">
+          <Icon name="gem" size={20} />
+        </span>
         <div class="brand-copy">
           <h1>{props.title}</h1>
           <p class="subtitle">{props.subtitle}</p>

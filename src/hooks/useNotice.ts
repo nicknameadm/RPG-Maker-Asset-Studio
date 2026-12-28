@@ -30,7 +30,7 @@ export function useNotice() {
         setNotice((prev) => (prev === current ? null : prev));
       }, INFO_DISMISS_MS);
       return () => window.clearTimeout(timer);
-    },
+    }
   );
 
   return { notice, notify, clear };

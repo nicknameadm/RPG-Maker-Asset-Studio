@@ -13,8 +13,15 @@ interface OutputSelectorProps {
 export function OutputSelector(props: OutputSelectorProps) {
   return (
     <div class="field-group">
-      <span class="field-label" id="output-label">{props.t.output}</span>
-      <div class="choice-group" role="radiogroup" aria-labelledby="output-label" onKeyDown={(event) => handleChoiceKeyDown(event)}>
+      <span class="field-label" id="output-label">
+        {props.t.output}
+      </span>
+      <div
+        class="choice-group"
+        role="radiogroup"
+        aria-labelledby="output-label"
+        onKeyDown={(event) => handleChoiceKeyDown(event)}
+      >
         {OUTPUTS.map((item) => (
           <button
             type="button"

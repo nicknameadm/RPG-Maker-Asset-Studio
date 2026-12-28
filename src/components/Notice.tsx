@@ -12,7 +12,12 @@ export function Notice(props: NoticeProps) {
     <div class={`notice${props.notice.tone === 'error' ? ' is-error' : ''}`}>
       <Icon name={props.notice.tone === 'error' ? 'alert' : 'info'} size={16} />
       <span>{props.notice.message}</span>
-      <button type="button" class="notice-close" onClick={() => props.onDismiss()} aria-label={props.closeLabel}>
+      <button
+        type="button"
+        class="notice-close"
+        onClick={() => props.onDismiss()}
+        aria-label={props.closeLabel}
+      >
         <Icon name="x" size={14} />
       </button>
     </div>

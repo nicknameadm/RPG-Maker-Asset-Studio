@@ -80,7 +80,11 @@ const shapes = {
     </>
   ),
   play: () => (
-    <path d="M7.5 5.2v13.6a1 1 0 0 0 1.52.85l11.2-6.8a1 1 0 0 0 0-1.7L9.02 4.35A1 1 0 0 0 7.5 5.2Z" fill="currentColor" stroke="none" />
+    <path
+      d="M7.5 5.2v13.6a1 1 0 0 0 1.52.85l11.2-6.8a1 1 0 0 0 0-1.7L9.02 4.35A1 1 0 0 0 7.5 5.2Z"
+      fill="currentColor"
+      stroke="none"
+    />
   ),
   pause: () => (
     <>
@@ -88,7 +92,9 @@ const shapes = {
       <rect x="13.7" y="5" width="3.8" height="14" rx="1.2" fill="currentColor" stroke="none" />
     </>
   ),
-  stop: () => <rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none" />,
+  stop: () => (
+    <rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none" />
+  ),
   retry: () => (
     <>
       <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8" />

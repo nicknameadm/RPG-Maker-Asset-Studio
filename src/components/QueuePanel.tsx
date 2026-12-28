@@ -38,8 +38,12 @@ interface QueuePanelProps {
 export function QueuePanel(props: QueuePanelProps) {
   const hasQueues = () => props.queues.length > 0;
   const globalPauseLabel = () => (props.globalPaused ? props.t.globalResume : props.t.globalPause);
-  const hasStartable = () => props.queues.some((queue) => (queue.status === 'ready' || queue.status === 'cancelled') && !queue.scanning);
-  const canToggleGlobalPause = () => props.globalPaused || props.queues.some((queue) => queue.status === 'running');
+  const hasStartable = () =>
+    props.queues.some(
+      (queue) => (queue.status === 'ready' || queue.status === 'cancelled') && !queue.scanning
+    );
+  const canToggleGlobalPause = () =>
+    props.globalPaused || props.queues.some((queue) => queue.status === 'running');
   let list: HTMLDivElement | undefined;
 
   // 只在之前已就绪、队列数量增长时滚动到最新卡片；首帧快照与普通进度更新都不触发滚动。
@@ -55,7 +59,7 @@ export function QueuePanel(props: QueuePanelProps) {
       if (!ready || !readyBefore || !grew || !list) return;
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       list.scrollTo({ top: list.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
-    },
+    }
   );
 
   return (
@@ -66,14 +70,20 @@ export function QueuePanel(props: QueuePanelProps) {
             <h2 id="queue-heading">{props.t.queuePane}</h2>
             <span class="count-badge">{props.queues.length}</span>
           </div>
-          <p class="queue-hint" title={props.t.queueHint}>{props.t.queueHint}</p>
+          <p class="queue-hint" title={props.t.queueHint}>
+            {props.t.queueHint}
+          </p>
         </div>
         <div class="queue-toolbar">
           <button
             type="button"
             class={`btn btn-sm default-output-button${props.defaultOutputPath ? ' has-path' : ''}`}
             onClick={() => props.onPickDefaultOutput()}
-            title={props.defaultOutputPath ? `${props.t.editDefaultOutput}: ${props.defaultOutputPath}` : props.t.defaultOutputLocation}
+            title={
+              props.defaultOutputPath
+                ? `${props.t.editDefaultOutput}: ${props.defaultOutputPath}`
+                : props.t.defaultOutputLocation
+            }
           >
             <Icon name="folder" size={14} />
             <Show
@@ -125,7 +135,12 @@ export function QueuePanel(props: QueuePanelProps) {
 
       <QueueOverview t={props.t} summary={props.summary} />
 
-      <div class="queues" ref={(el) => { list = el; }}>
+      <div
+        class="queues"
+        ref={(el) => {
+          list = el;
+        }}
+      >
         <Show when={props.queues.length > 0} fallback={<EmptyState t={props.t} />}>
           <For each={props.queues} keyed={(queue) => queue.id}>
             {(queue) => (

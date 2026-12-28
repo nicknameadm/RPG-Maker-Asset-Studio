@@ -24,12 +24,12 @@ function Get-RequiredDependencyPaths {
     return @(
         "node_modules\typescript",
         "node_modules\vite",
-        "node_modules\@vitejs\plugin-react",
+        "node_modules\@solidjs\vite-plugin",
         "node_modules\@tauri-apps\cli",
         "node_modules\@tauri-apps\api",
         "node_modules\@tauri-apps\plugin-dialog",
-        "node_modules\react",
-        "node_modules\react-dom"
+        "node_modules\solid-js",
+        "node_modules\prettier"
     )
 }
 

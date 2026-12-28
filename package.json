@@ -1,6 +1,6 @@
 {
   "name": "rpgmaker-workshop",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "description": "RPG Maker 资源工坊 — RPG Maker MV/MZ 资源解密、加密与恢复（Tauri 2 + Solid 2）",
@@ -21,7 +21,9 @@
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml --lib",
     "test:rust:all": "cargo test --manifest-path src-tauri/Cargo.toml",
     "bench:zip": "cargo test --manifest-path src-tauri/Cargo.toml --lib benchmark_zip_compression_methods -- --ignored --nocapture",
-    "test:rust:fixture": "cargo test --manifest-path src-tauri/Cargo.toml --lib -- --ignored external_game_ --nocapture"
+    "test:rust:fixture": "cargo test --manifest-path src-tauri/Cargo.toml --lib -- --ignored external_game_ --nocapture",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@solidjs/web": "2.0.6",
@@ -33,6 +35,8 @@
     "@solidjs/vite-plugin": "3.0.1",
     "@tauri-apps/cli": "2.13.1",
     "@types/node": "26.6.12",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
     "typescript": "7.1.2",
     "vite": "8.4.6"
   }

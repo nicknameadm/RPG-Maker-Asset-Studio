@@ -16,7 +16,9 @@ export function QueueOverview(props: QueueOverviewProps) {
         <span class="overview-label">{props.t.overall}</span>
         <span class="overview-numbers">
           <strong>{percent()}%</strong>
-          <span>{props.summary.processed} / {props.summary.total} {props.t.files}</span>
+          <span>
+            {props.summary.processed} / {props.summary.total} {props.t.files}
+          </span>
         </span>
       </div>
       <div

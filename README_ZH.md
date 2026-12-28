@@ -32,10 +32,10 @@ Tauri 2 · Rust · Solid · TypeScript
 
 ### 解密和加密
 
-| 模式 | 输入 | 输出 | 说明 |
-| --- | --- | --- | --- |
-| **解密** | `.rpgmvp` / `.png_`、`.rpgmvo` / `.ogg_`、`.rpgmvm` / `.m4a_` | 标准 `.png` / `.ogg` / `.m4a` | 默认只处理加密文件（普通文件可选流式复制）。解密 PNG 时密钥留空即可恢复标准 PNG 文件头；音频解密需要密钥 |
-| **加密** | `.png`、`.ogg`、`.m4a` | MV：`.rpgmvp` / `.rpgmvo` / `.rpgmvm`<br>MZ：`.png_` / `.ogg_` / `.m4a_` | 需要密钥；可选目标引擎 MV 或 MZ |
+| 模式     | 输入                                                          | 输出                                                                     | 说明                                                                                                     |
+| -------- | ------------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| **解密** | `.rpgmvp` / `.png_`、`.rpgmvo` / `.ogg_`、`.rpgmvm` / `.m4a_` | 标准 `.png` / `.ogg` / `.m4a`                                            | 默认只处理加密文件（普通文件可选流式复制）。解密 PNG 时密钥留空即可恢复标准 PNG 文件头；音频解密需要密钥 |
+| **加密** | `.png`、`.ogg`、`.m4a`                                        | MV：`.rpgmvp` / `.rpgmvo` / `.rpgmvm`<br>MZ：`.png_` / `.ogg_` / `.m4a_` | 需要密钥；可选目标引擎 MV 或 MZ                                                                          |
 
 - 解密 PNG 时把密钥留空，程序会直接把前 16 字节加密头换成标准 PNG 头；音频解密仍需要密钥。
 - 处理过程中不生成预览图，结果直接写进目标文件夹或 ZIP，又快又省内存。
@@ -109,24 +109,24 @@ RPG Maker 资源工坊（本项目，Solid + Tauri 2）
 
 发布目标是 **Windows 10/11 x64 单文件 EXE**。构建需要：
 
-| 依赖 | 要求 |
-| --- | --- |
-| [Node.js](https://nodejs.org/) | 22 LTS 或更高（Vite 8 要求 20.19+ 或 22.12+） |
-| [Rust](https://www.rust-lang.org/tools/install) | 1.85 及以上（Edition 2024） |
-| C++ 构建工具 | Visual Studio Build Tools：“使用 C++ 的桌面开发” + Windows SDK |
-| [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) | 运行桌面应用所需，Win10/11 一般自带 |
+| 依赖                                                                         | 要求                                                           |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| [Node.js](https://nodejs.org/)                                               | 22 LTS 或更高（Vite 8 要求 20.19+ 或 22.12+）                  |
+| [Rust](https://www.rust-lang.org/tools/install)                              | 1.85 及以上（Edition 2024）                                    |
+| C++ 构建工具                                                                 | Visual Studio Build Tools：“使用 C++ 的桌面开发” + Windows SDK |
+| [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) | 运行桌面应用所需，Win10/11 一般自带                            |
 
 首次装依赖和首次编译需要联网；构建出来的 exe 什么都不需要。
 
 日常操作使用根目录的五个 bat 脚本，双击即可：
 
-| 命令 | 作用 |
-| --- | --- |
-| `安装依赖.bat` | 检查 Node.js / Rust 工具链，然后运行 `npm ci` + `cargo fetch --locked` |
-| `调试.bat` | 打开 Tauri 桌面窗口调试，前端代码热更新 |
-| `测试.bat` | 运行 Node 业务测试 + Rust 单元测试 |
-| `构建.bat` | 缺依赖会先自动安装，运行 Node 业务边界测试后构建单文件 EXE（Rust 单元测试由 `测试.bat` 负责） |
-| `清理.bat` | 删除所有可再生产物（`node_modules`、`dist`、`target` 等） |
+| 命令           | 作用                                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| `安装依赖.bat` | 检查 Node.js / Rust 工具链，然后运行 `npm ci` + `cargo fetch --locked`                        |
+| `调试.bat`     | 打开 Tauri 桌面窗口调试，前端代码热更新                                                       |
+| `测试.bat`     | 运行 Node 业务测试 + Rust 单元测试                                                            |
+| `构建.bat`     | 缺依赖会先自动安装，运行 Node 业务边界测试后构建单文件 EXE（Rust 单元测试由 `测试.bat` 负责） |
+| `清理.bat`     | 删除所有可再生产物（`node_modules`、`dist`、`target` 等）                                     |
 
 不想用 bat 的话，对应脚本是 `scripts/install.ps1`、`scripts/debug.ps1`、`scripts/test.ps1`、`scripts/build.ps1`、`scripts/cleanup.ps1`；开发调试也可以直接运行 `npm run dev:desktop`（`npm run dev` 只启动前端，浏览器里无法使用文件对话框和队列）。
 

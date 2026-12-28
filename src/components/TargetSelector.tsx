@@ -12,8 +12,15 @@ interface TargetSelectorProps {
 export function TargetSelector(props: TargetSelectorProps) {
   return (
     <div class="field-group">
-      <span class="field-label" id="target-label">{props.t.target}</span>
-      <div class="choice-group" role="radiogroup" aria-labelledby="target-label" onKeyDown={(event) => handleChoiceKeyDown(event)}>
+      <span class="field-label" id="target-label">
+        {props.t.target}
+      </span>
+      <div
+        class="choice-group"
+        role="radiogroup"
+        aria-labelledby="target-label"
+        onKeyDown={(event) => handleChoiceKeyDown(event)}
+      >
         {TARGETS.map((item) => (
           <button
             type="button"

@@ -71,7 +71,10 @@
   font-weight: 620;
   line-height: 1;
   white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
 }
 
 .detect-button:hover:not(:disabled) {
@@ -110,7 +113,11 @@
   font-weight: 620;
   line-height: 1.1;
   white-space: nowrap;
-  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .mode-tabs button {
@@ -236,7 +243,10 @@
   border-radius: 11px;
   border: 1px solid var(--border);
   background: var(--surface-2);
-  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .input-shell > svg {
@@ -294,7 +304,11 @@
   border: 1.5px dashed var(--drop-border);
   background: var(--surface-2);
   text-align: center;
-  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .drop-zone:hover {
@@ -321,7 +335,10 @@
   background: var(--card);
   color: var(--accent);
   box-shadow: var(--shadow-card);
-  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .drop-zone:hover .drop-icon,

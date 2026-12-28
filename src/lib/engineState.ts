@@ -21,7 +21,7 @@ export type DeltaOutcome = 'applied' | 'stale' | 'missing';
  */
 export function applyQueueDelta(
   current: EngineSnapshot,
-  event: ProgressEvent,
+  event: ProgressEvent
 ): { state: EngineSnapshot; outcome: DeltaOutcome } {
   if (event.revision <= current.revision) return { state: current, outcome: 'stale' };
   const index = current.queues.findIndex((queue) => queue.id === event.queueId);

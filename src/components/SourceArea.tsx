@@ -17,7 +17,9 @@ export function SourceArea(props: SourceAreaProps) {
         onClick={() => props.onPickFolder()}
         title={props.t.dropSub}
       >
-        <span class="drop-icon"><Icon name={props.dragging ? 'check' : 'download'} size={21} /></span>
+        <span class="drop-icon">
+          <Icon name={props.dragging ? 'check' : 'download'} size={21} />
+        </span>
         <span class="drop-copy">
           <strong>{props.dragging ? props.t.dropActive : props.t.dropTitle}</strong>
           <small>{props.dragging ? props.t.dropActiveSub : props.t.dropSub}</small>

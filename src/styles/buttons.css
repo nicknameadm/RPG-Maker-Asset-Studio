@@ -15,7 +15,12 @@
   line-height: 1;
   white-space: nowrap;
   user-select: none;
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.12s ease;
 }
 
 .btn:active:not(:disabled) {
@@ -34,7 +39,9 @@
 .btn-primary {
   color: var(--primary-contrast);
   background: linear-gradient(180deg, var(--primary) 0%, var(--primary-strong) 100%);
-  box-shadow: 0 6px 14px -7px rgba(79, 95, 214, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 6px 14px -7px rgba(79, 95, 214, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .btn-primary:hover:not(:disabled) {

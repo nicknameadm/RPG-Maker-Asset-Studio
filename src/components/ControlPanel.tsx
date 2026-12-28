@@ -48,11 +48,23 @@ export function ControlPanel(props: ControlPanelProps) {
         optional={props.mode === 'decrypt'}
       />
 
-      <OutputSelector t={props.t} outputMode={props.outputMode} onChange={(mode) => props.onOutputModeChange(mode)} />
-      <FileScopeSelector t={props.t} value={props.fileScope} onChange={(scope) => props.onFileScopeChange(scope)} />
+      <OutputSelector
+        t={props.t}
+        outputMode={props.outputMode}
+        onChange={(mode) => props.onOutputModeChange(mode)}
+      />
+      <FileScopeSelector
+        t={props.t}
+        value={props.fileScope}
+        onChange={(scope) => props.onFileScopeChange(scope)}
+      />
 
       <Show when={props.mode === 'encrypt'}>
-        <TargetSelector t={props.t} targetVersion={props.targetVersion} onChange={(version) => props.onTargetVersionChange(version)} />
+        <TargetSelector
+          t={props.t}
+          targetVersion={props.targetVersion}
+          onChange={(version) => props.onTargetVersionChange(version)}
+        />
       </Show>
 
       <SourceArea

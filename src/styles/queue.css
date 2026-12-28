@@ -223,10 +223,15 @@
 
 .overview-bar i::after,
 .progress i::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.38) 50%, transparent 80%);
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 80%
+  );
   transform: translateX(-100%);
 }
 
@@ -255,7 +260,9 @@
   border: 1px solid var(--border);
   background: var(--card);
   box-shadow: var(--shadow-card);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .queue-card:hover {
@@ -268,7 +275,7 @@
 }
 
 .queue-card::before {
-  content: "";
+  content: '';
   position: absolute;
   left: -1px;
   top: 15px;
@@ -394,7 +401,9 @@
   place-items: center;
   border-radius: 8px;
   color: var(--text-3);
-  transition: color 0.15s ease, background 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .icon-button:hover:not(:disabled) {
@@ -446,13 +455,13 @@
   padding: 0;
 }
 
-.key-meta-chip[aria-expanded="true"] {
+.key-meta-chip[aria-expanded='true'] {
   color: var(--accent);
   border-color: var(--accent-border);
   background: var(--accent-soft);
 }
 
-.key-meta-chip[aria-expanded="true"] svg {
+.key-meta-chip[aria-expanded='true'] svg {
   color: currentColor;
 }
 
@@ -539,7 +548,10 @@
 
 .editable-meta-chip {
   cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .editable-meta-chip:hover:not(:disabled) {

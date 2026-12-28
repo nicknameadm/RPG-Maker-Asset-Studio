@@ -18,9 +18,9 @@ export async function pickDetectionFile(): Promise<string | null> {
 
 export async function pickOutputPath(): Promise<string | null> {
   const picked = await open({
-      title: '选择输出位置',
-      directory: true,
-      multiple: false,
-    });
+    title: '选择输出位置',
+    directory: true,
+    multiple: false,
+  });
   return typeof picked === 'string' ? picked : null;
 }

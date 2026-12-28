@@ -9,20 +9,23 @@ export function useDragDrop(onDrop: (paths: string[]) => void): Accessor<boolean
     let disposed = false;
     let unlisten: (() => void) | undefined;
 
-    void getCurrentWebview().onDragDropEvent((event) => {
-      const payload = event.payload;
-      if (payload.type === 'enter' || payload.type === 'over') {
-        setDragging(true);
-      } else if (payload.type === 'drop') {
-        setDragging(false);
-        if (payload.paths.length > 0) onDrop(payload.paths);
-      } else if (payload.type === 'leave') {
-        setDragging(false);
-      }
-    }).then((stop) => {
-      if (disposed) stop();
-      else unlisten = stop;
-    }).catch(() => undefined);
+    void getCurrentWebview()
+      .onDragDropEvent((event) => {
+        const payload = event.payload;
+        if (payload.type === 'enter' || payload.type === 'over') {
+          setDragging(true);
+        } else if (payload.type === 'drop') {
+          setDragging(false);
+          if (payload.paths.length > 0) onDrop(payload.paths);
+        } else if (payload.type === 'leave') {
+          setDragging(false);
+        }
+      })
+      .then((stop) => {
+        if (disposed) stop();
+        else unlisten = stop;
+      })
+      .catch(() => undefined);
 
     return () => {
       disposed = true;

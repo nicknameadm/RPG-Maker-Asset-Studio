@@ -14,8 +14,15 @@ interface ModeSelectorProps {
 export function ModeSelector(props: ModeSelectorProps) {
   return (
     <div class="field-group">
-      <span class="field-label" id="mode-label">{props.t.modeSection}</span>
-      <div class="mode-tabs" role="tablist" aria-labelledby="mode-label" onKeyDown={(event) => handleChoiceKeyDown(event)}>
+      <span class="field-label" id="mode-label">
+        {props.t.modeSection}
+      </span>
+      <div
+        class="mode-tabs"
+        role="tablist"
+        aria-labelledby="mode-label"
+        onKeyDown={(event) => handleChoiceKeyDown(event)}
+      >
         {MODES.map((item) => (
           <button
             type="button"

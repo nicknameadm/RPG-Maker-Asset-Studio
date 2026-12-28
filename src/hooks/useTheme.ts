@@ -65,7 +65,7 @@ export function useTheme() {
       const root = document.documentElement;
       if (current === 'system') root.removeAttribute('data-theme');
       else root.dataset.theme = current;
-    },
+    }
   );
 
   const theme = createMemo<EffectiveTheme>(() => {

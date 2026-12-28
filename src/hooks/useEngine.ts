@@ -1,5 +1,12 @@
 import { createSignal, onSettled } from 'solid-js';
-import { api, type EngineSnapshot, type FileScope, type OutputMode, type ProgressEvent, type TargetVersion } from '../api';
+import {
+  api,
+  type EngineSnapshot,
+  type FileScope,
+  type OutputMode,
+  type ProgressEvent,
+  type TargetVersion,
+} from '../api';
 import type { SourceSettings } from '../config';
 import { applyEngineSnapshot, applyQueueDelta, EMPTY_SNAPSHOT } from '../lib/engineState';
 import type { NoticeTone } from './useNotice';
@@ -8,7 +15,7 @@ const MAX_PENDING_EVENTS = 64;
 
 export function useEngine(
   notify: (message: string, tone?: NoticeTone) => void,
-  onSourcesAdded: () => void,
+  onSourcesAdded: () => void
 ) {
   const [snapshot, setSnapshot] = createSignal<EngineSnapshot>(EMPTY_SNAPSHOT);
   const [ready, setReady] = createSignal(false);
@@ -32,9 +39,9 @@ export function useEngine(
       });
       const file = event.file;
       if (file) {
-        setActiveFiles((current) => (
+        setActiveFiles((current) =>
           current[event.queueId] === file ? current : { ...current, [event.queueId]: file }
-        ));
+        );
       }
     };
 
@@ -60,10 +67,16 @@ export function useEngine(
       try {
         // 先注册事件监听，再拉取初始快照，避免两者之间的更新丢失。
         const stopProgress = await api.onProgress(onProgress);
-        if (disposed) { stopProgress(); return; }
+        if (disposed) {
+          stopProgress();
+          return;
+        }
         unlistenProgress = stopProgress;
         const stopEngineState = await api.onEngineState(onSnapshot);
-        if (disposed) { stopEngineState(); return; }
+        if (disposed) {
+          stopEngineState();
+          return;
+        }
         unlistenEngineState = stopEngineState;
         const initial = await api.state();
         if (!disposed) onSnapshot(initial);
@@ -116,9 +129,16 @@ export function useEngine(
   const pauseQueue = (queueId: string) => apply(api.pause(queueId));
   const resumeQueue = (queueId: string) => apply(api.resume(queueId));
   const cancelQueue = (queueId: string) => apply(api.cancel(queueId));
-  const setOutputPath = (queueId: string, outputPath: string) => apply(api.setOutputPath(queueId, outputPath));
-  const setDefaultOutputPath = (outputPath: string | null) => apply(api.setDefaultOutputPath(outputPath));
-  const updateQueueSettings = (queueId: string, outputMode: OutputMode, fileScope: FileScope, targetVersion: TargetVersion) => apply(api.updateQueueSettings(queueId, outputMode, fileScope, targetVersion));
+  const setOutputPath = (queueId: string, outputPath: string) =>
+    apply(api.setOutputPath(queueId, outputPath));
+  const setDefaultOutputPath = (outputPath: string | null) =>
+    apply(api.setDefaultOutputPath(outputPath));
+  const updateQueueSettings = (
+    queueId: string,
+    outputMode: OutputMode,
+    fileScope: FileScope,
+    targetVersion: TargetVersion
+  ) => apply(api.updateQueueSettings(queueId, outputMode, fileScope, targetVersion));
   const updateQueueKey = (queueId: string, key: string) => apply(api.updateQueueKey(queueId, key));
   const retryQueue = (queueId: string, key: string) => apply(api.retry(queueId, key));
   const removeQueue = async (queueId: string) => {
@@ -137,7 +157,8 @@ export function useEngine(
     await apply(api.clearQueues());
   };
   // 参数语义与 UI 一致：true 表示“暂停全部”，false 表示“继续全部”。
-  const toggleGlobalPause = (paused: boolean) => apply(paused ? api.globalPause() : api.globalResume());
+  const toggleGlobalPause = (paused: boolean) =>
+    apply(paused ? api.globalPause() : api.globalResume());
 
   return {
     snapshot,

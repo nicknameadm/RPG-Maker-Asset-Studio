@@ -32,10 +32,10 @@ Technically, this project is built by its author (外号网管 / nicknameadm) wi
 
 ### Decrypt and encrypt
 
-| Mode | Input | Output | Notes |
-| --- | --- | --- | --- |
-| **Decrypt** | `.rpgmvp` / `.png_`, `.rpgmvo` / `.ogg_`, `.rpgmvm` / `.m4a_` | Standard `.png` / `.ogg` / `.m4a` | Only encrypted files by default (plain files can be stream-copied optionally). Leave the key empty to restore the standard PNG header; audio decryption needs a key |
-| **Encrypt** | `.png`, `.ogg`, `.m4a` | MV: `.rpgmvp` / `.rpgmvo` / `.rpgmvm`<br>MZ: `.png_` / `.ogg_` / `.m4a_` | Needs a key; target engine MV or MZ |
+| Mode        | Input                                                         | Output                                                                   | Notes                                                                                                                                                               |
+| ----------- | ------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Decrypt** | `.rpgmvp` / `.png_`, `.rpgmvo` / `.ogg_`, `.rpgmvm` / `.m4a_` | Standard `.png` / `.ogg` / `.m4a`                                        | Only encrypted files by default (plain files can be stream-copied optionally). Leave the key empty to restore the standard PNG header; audio decryption needs a key |
+| **Encrypt** | `.png`, `.ogg`, `.m4a`                                        | MV: `.rpgmvp` / `.rpgmvo` / `.rpgmvm`<br>MZ: `.png_` / `.ogg_` / `.m4a_` | Needs a key; target engine MV or MZ                                                                                                                                 |
 
 - Decrypting a PNG with an empty key replaces the first 16 bytes of the encrypted header with the standard PNG header; audio decryption still requires a key.
 - No previews are generated during processing; results go straight into the destination folder or ZIP, which keeps things fast and memory-light.
@@ -109,24 +109,24 @@ This is an independent community derivative, not an official release by Petschko
 
 The release target is a **single-file Windows EXE** for Windows 10/11 x64. Building requires:
 
-| Dependency | Requirement |
-| --- | --- |
-| [Node.js](https://nodejs.org/) | 22 LTS or newer (Vite 8 requires 20.19+ or 22.12+) |
-| [Rust](https://www.rust-lang.org/tools/install) | 1.85 or newer (Edition 2024) |
-| C++ build tools | Visual Studio Build Tools: "Desktop development with C++" + Windows SDK |
-| [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) | Needed to run the app; usually preinstalled on Win10/11 |
+| Dependency                                                                   | Requirement                                                             |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [Node.js](https://nodejs.org/)                                               | 22 LTS or newer (Vite 8 requires 20.19+ or 22.12+)                      |
+| [Rust](https://www.rust-lang.org/tools/install)                              | 1.85 or newer (Edition 2024)                                            |
+| C++ build tools                                                              | Visual Studio Build Tools: "Desktop development with C++" + Windows SDK |
+| [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) | Needed to run the app; usually preinstalled on Win10/11                 |
 
 The first dependency install and first Rust build need internet; the built exe needs nothing.
 
 Daily operations are the five launchers in the repository root — just double-click:
 
-| Launcher | Purpose |
-| --- | --- |
-| `安装依赖.bat` | Checks the Node.js / Rust toolchain, then runs `npm ci` + `cargo fetch --locked` |
-| `调试.bat` | Opens the Tauri desktop window for debugging, with frontend hot reload |
-| `测试.bat` | Runs Node boundary tests + Rust unit tests |
-| `构建.bat` | Auto-installs missing dependencies, runs the Node boundary tests, then builds the single-file EXE (Rust unit tests are run by `测试.bat`) |
-| `清理.bat` | Removes all regenerable outputs (`node_modules`, `dist`, `target`, …) |
+| Launcher       | Purpose                                                                                                                                   |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `安装依赖.bat` | Checks the Node.js / Rust toolchain, then runs `npm ci` + `cargo fetch --locked`                                                          |
+| `调试.bat`     | Opens the Tauri desktop window for debugging, with frontend hot reload                                                                    |
+| `测试.bat`     | Runs Node boundary tests + Rust unit tests                                                                                                |
+| `构建.bat`     | Auto-installs missing dependencies, runs the Node boundary tests, then builds the single-file EXE (Rust unit tests are run by `测试.bat`) |
+| `清理.bat`     | Removes all regenerable outputs (`node_modules`, `dist`, `target`, …)                                                                     |
 
 If you prefer the command line, the corresponding scripts are `scripts/install.ps1`, `scripts/debug.ps1`, `scripts/test.ps1`, `scripts/build.ps1`, and `scripts/cleanup.ps1`; for debugging you can also run `npm run dev:desktop` (`npm run dev` starts the frontend only — file dialogs and queues don't work in a plain browser).
 

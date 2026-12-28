@@ -32,11 +32,12 @@ interface QueueCardProps {
   blockedByGlobalBatch?: boolean;
 }
 
-const PRIMARY_META: Record<PrimaryAction, { icon: IconName; label: 'start' | 'pause' | 'resume' }> = {
-  start: { icon: 'play', label: 'start' },
-  pause: { icon: 'pause', label: 'pause' },
-  resume: { icon: 'play', label: 'resume' },
-};
+const PRIMARY_META: Record<PrimaryAction, { icon: IconName; label: 'start' | 'pause' | 'resume' }> =
+  {
+    start: { icon: 'play', label: 'start' },
+    pause: { icon: 'pause', label: 'pause' },
+    resume: { icon: 'play', label: 'resume' },
+  };
 
 /**
  * 单条队列卡片。Solid 的细粒度更新让进度事件只改动本卡片内的文本与属性，
@@ -53,12 +54,15 @@ export function QueueCard(props: QueueCardProps) {
   const canCancel = () => canCancelQueue(props.queue.status);
   const canRetry = () => canRetryQueue(props.queue);
   const outputLabel = () => (props.queue.outputMode === 'zip' ? props.t.zip : props.t.folder);
-  const locked = () => props.queue.status === 'running' || props.queue.status === 'paused' || props.queue.scanning;
+  const locked = () =>
+    props.queue.status === 'running' || props.queue.status === 'paused' || props.queue.scanning;
   const removeLocked = () => props.queue.status === 'running' || props.queue.scanning;
   const editorId = () => `${props.queue.id}-key-editor`;
   const primaryKind = createMemo(() => primaryActionFor(props.queue.status));
-  const primaryBlocked = () => primaryKind() === 'start' && ((props.blockedByGlobalBatch ?? false) || props.queue.scanning);
-  const keyLabel = () => (props.queue.hasKey ? `${props.t.keyAvailable} (${props.queue.keyMasked})` : props.t.keyMissing);
+  const primaryBlocked = () =>
+    primaryKind() === 'start' && ((props.blockedByGlobalBatch ?? false) || props.queue.scanning);
+  const keyLabel = () =>
+    props.queue.hasKey ? `${props.t.keyAvailable} (${props.queue.keyMasked})` : props.t.keyMissing;
 
   // 队列开始运行或进入扫描后，关闭并重置尚未提交的内联密钥编辑器。
   createEffect(
@@ -68,7 +72,7 @@ export function QueueCard(props: QueueCardProps) {
       setKeyEditorOpen(false);
       setKeyError('');
       setLoadingKey(false);
-    },
+    }
   );
 
   // 快照里只有掩码；完整密钥在打开编辑器时按需从后端读取，不再随每次进度事件下发。
@@ -142,7 +146,11 @@ export function QueueCard(props: QueueCardProps) {
             <Icon name="x" size={16} />
           </button>
           <Show when={canCancel()}>
-            <button type="button" class="btn btn-ghost btn-quiet-danger btn-sm" onClick={() => props.onCancel(props.queue.id)}>
+            <button
+              type="button"
+              class="btn btn-ghost btn-quiet-danger btn-sm"
+              onClick={() => props.onCancel(props.queue.id)}
+            >
               <Icon name="stop" size={11} />
               <span>{props.t.cancel}</span>
             </button>
@@ -163,7 +171,13 @@ export function QueueCard(props: QueueCardProps) {
                   class="btn btn-soft btn-sm"
                   onClick={run}
                   disabled={primaryBlocked()}
-                  title={props.queue.scanning ? props.t.scanning : primaryBlocked() ? props.t.globalRunningHint : undefined}
+                  title={
+                    props.queue.scanning
+                      ? props.t.scanning
+                      : primaryBlocked()
+                        ? props.t.globalRunningHint
+                        : undefined
+                  }
                 >
                   <Icon name={meta().icon} size={13} />
                   <span>{props.t[meta().label]}</span>
@@ -191,15 +205,33 @@ export function QueueCard(props: QueueCardProps) {
         >
           <Icon name="key" size={13} />
         </button>
-        <button type="button" class="meta-chip editable-meta-chip" onClick={() => props.onUpdateSettings(props.queue)} disabled={locked()} title={props.t.editOutputMode}>
+        <button
+          type="button"
+          class="meta-chip editable-meta-chip"
+          onClick={() => props.onUpdateSettings(props.queue)}
+          disabled={locked()}
+          title={props.t.editOutputMode}
+        >
           <Icon name={props.queue.outputMode === 'zip' ? 'archive' : 'folder'} size={13} />
           {outputLabel()}
         </button>
-        <button type="button" class="meta-chip editable-meta-chip" onClick={() => props.onToggleFileScope(props.queue)} disabled={locked()} title={props.t.editFileScope}>
+        <button
+          type="button"
+          class="meta-chip editable-meta-chip"
+          onClick={() => props.onToggleFileScope(props.queue)}
+          disabled={locked()}
+          title={props.t.editFileScope}
+        >
           {props.queue.fileScope === 'all' ? props.t.allFiles : props.t.encryptedOnly}
         </button>
         <Show when={props.queue.mode === 'encrypt'}>
-          <button type="button" class="meta-chip engine-meta-chip editable-meta-chip" onClick={() => props.onToggleTarget(props.queue)} disabled={locked()} title={props.t.editTarget}>
+          <button
+            type="button"
+            class="meta-chip engine-meta-chip editable-meta-chip"
+            onClick={() => props.onToggleTarget(props.queue)}
+            disabled={locked()}
+            title={props.t.editTarget}
+          >
             <strong>{props.queue.targetVersion.toUpperCase()}</strong>
           </button>
         </Show>
@@ -219,7 +251,9 @@ export function QueueCard(props: QueueCardProps) {
             {props.queue.failed} {props.t.failed}
           </span>
         </Show>
-        <span class="queue-count">{props.queue.processed} / {props.queue.total} {props.t.files}</span>
+        <span class="queue-count">
+          {props.queue.processed} / {props.queue.total} {props.t.files}
+        </span>
       </div>
 
       <Show when={keyEditorOpen()}>
@@ -250,13 +284,28 @@ export function QueueCard(props: QueueCardProps) {
             autocapitalize="off"
             disabled={loadingKey()}
           />
-          <button type="button" class="btn btn-outline btn-sm" disabled={detectingKey() || loadingKey()} onClick={() => void handleDetectKey()}>
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            disabled={detectingKey() || loadingKey()}
+            onClick={() => void handleDetectKey()}
+          >
             {detectingKey() ? props.t.detecting : props.t.detect}
           </button>
-          <button type="submit" class="btn btn-primary btn-sm" disabled={loadingKey()}>{props.t.saveKey}</button>
-          <button type="button" class="btn btn-ghost btn-sm" onClick={() => setKeyEditorOpen(false)}>{props.t.cancel}</button>
+          <button type="submit" class="btn btn-primary btn-sm" disabled={loadingKey()}>
+            {props.t.saveKey}
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            onClick={() => setKeyEditorOpen(false)}
+          >
+            {props.t.cancel}
+          </button>
           <Show when={keyError()}>
-            <span class="queue-key-error" role="alert">{keyError()}</span>
+            <span class="queue-key-error" role="alert">
+              {keyError()}
+            </span>
           </Show>
         </form>
       </Show>
@@ -300,7 +349,12 @@ export function QueueCard(props: QueueCardProps) {
 
       <Show when={canRetry()}>
         <div class="queue-footer">
-          <button type="button" class="btn btn-warn btn-sm" onClick={() => props.onRetry(props.queue.id)} title={props.t.retryHint}>
+          <button
+            type="button"
+            class="btn btn-warn btn-sm"
+            onClick={() => props.onRetry(props.queue.id)}
+            title={props.t.retryHint}
+          >
             <Icon name="retry" size={13} />
             <span>{props.t.retry}</span>
           </button>

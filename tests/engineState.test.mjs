@@ -36,7 +36,15 @@ test('增量事件只替换目标队列，其余队列保持引用不变', () =>
   const { state: next, outcome } = applyQueueDelta(base, {
     revision: 6,
     queueId: 'a',
-    delta: { revision: 6, status: 'running', total: 10, processed: 3, failed: 0, errors: null, scanning: false },
+    delta: {
+      revision: 6,
+      status: 'running',
+      total: 10,
+      processed: 3,
+      failed: 0,
+      errors: null,
+      scanning: false,
+    },
   });
   assert.equal(outcome, 'applied');
   assert.equal(next.revision, 6);
@@ -48,7 +56,15 @@ test('增量事件只替换目标队列，其余队列保持引用不变', () =>
 
 test('过期或重复的增量事件被丢弃', () => {
   const base = { ...EMPTY_SNAPSHOT, revision: 10, queues: [makeQueue('a', 10, { processed: 4 })] };
-  const delta = { revision: 9, status: 'running', total: 10, processed: 1, failed: 0, errors: null, scanning: false };
+  const delta = {
+    revision: 9,
+    status: 'running',
+    total: 10,
+    processed: 1,
+    failed: 0,
+    errors: null,
+    scanning: false,
+  };
   const older = applyQueueDelta(base, { revision: 9, queueId: 'a', delta });
   assert.equal(older.outcome, 'stale');
   assert.equal(older.state, base);
@@ -66,7 +82,15 @@ test('errors 为 null 时保留既有错误列表，非 null 时整体替换', (
   const keep = applyQueueDelta(base, {
     revision: 3,
     queueId: 'a',
-    delta: { revision: 3, status: 'paused', total: 10, processed: 2, failed: 0, errors: null, scanning: false },
+    delta: {
+      revision: 3,
+      status: 'paused',
+      total: 10,
+      processed: 2,
+      failed: 0,
+      errors: null,
+      scanning: false,
+    },
   }).state;
   assert.deepEqual(keep.queues[0].errors, ['old']);
   assert.equal(keep.queues[0].status, 'paused');
@@ -74,7 +98,15 @@ test('errors 为 null 时保留既有错误列表，非 null 时整体替换', (
   const replace = applyQueueDelta(keep, {
     revision: 4,
     queueId: 'a',
-    delta: { revision: 4, status: 'ready', total: 10, processed: 0, failed: 1, errors: ['boom'], scanning: false },
+    delta: {
+      revision: 4,
+      status: 'ready',
+      total: 10,
+      processed: 0,
+      failed: 1,
+      errors: ['boom'],
+      scanning: false,
+    },
   }).state;
   assert.deepEqual(replace.queues[0].errors, ['boom']);
 });
@@ -84,7 +116,15 @@ test('未知队列的增量事件返回原快照', () => {
   const result = applyQueueDelta(base, {
     revision: 2,
     queueId: 'missing',
-    delta: { revision: 2, status: 'ready', total: 0, processed: 0, failed: 0, errors: null, scanning: false },
+    delta: {
+      revision: 2,
+      status: 'ready',
+      total: 0,
+      processed: 0,
+      failed: 0,
+      errors: null,
+      scanning: false,
+    },
   });
   assert.equal(result.outcome, 'missing');
   assert.equal(result.state, base);

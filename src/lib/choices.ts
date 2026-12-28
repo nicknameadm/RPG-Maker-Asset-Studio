@@ -14,12 +14,18 @@ export interface ChoiceKeyEvent {
  * radio behavior. Attach to the group container's onKeyDown.
  */
 export function handleChoiceKeyDown(event: ChoiceKeyEvent) {
-  if (!NEXT_KEYS.has(event.key) && !PREV_KEYS.has(event.key) && event.key !== 'Home' && event.key !== 'End') return;
+  if (
+    !NEXT_KEYS.has(event.key) &&
+    !PREV_KEYS.has(event.key) &&
+    event.key !== 'Home' &&
+    event.key !== 'End'
+  )
+    return;
 
   const buttons = Array.from(
     event.currentTarget.querySelectorAll<HTMLButtonElement>(
-      '[role="tab"]:not(:disabled), [role="radio"]:not(:disabled)',
-    ),
+      '[role="tab"]:not(:disabled), [role="radio"]:not(:disabled)'
+    )
   );
   if (buttons.length === 0) return;
 
@@ -35,6 +41,8 @@ export function handleChoiceKeyDown(event: ChoiceKeyEvent) {
 
   const target = buttons[next];
   target.focus();
-  const selected = target.getAttribute('aria-selected') === 'true' || target.getAttribute('aria-checked') === 'true';
+  const selected =
+    target.getAttribute('aria-selected') === 'true' ||
+    target.getAttribute('aria-checked') === 'true';
   if (!selected) target.click();
 }
