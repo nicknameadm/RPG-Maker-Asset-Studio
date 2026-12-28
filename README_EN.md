@@ -34,15 +34,15 @@ Technically, this project is built by its author (外号网管 / nicknameadm) wi
 
 | Mode | Input | Output | Notes |
 | --- | --- | --- | --- |
-| **Decrypt** | `.rpgmvp` / `.png_`, `.rpgmvo` / `.ogg_`, `.rpgmvm` / `.m4a_` | Standard `.png` / `.ogg` / `.m4a` | Only encrypted files by default (plain files can be stream-copied optionally). Leave the key empty to restore a PNG header without a key; audio needs a key |
+| **Decrypt** | `.rpgmvp` / `.png_`, `.rpgmvo` / `.ogg_`, `.rpgmvm` / `.m4a_` | Standard `.png` / `.ogg` / `.m4a` | Only encrypted files by default (plain files can be stream-copied optionally). Leave the key empty to restore the standard PNG header; audio decryption needs a key |
 | **Encrypt** | `.png`, `.ogg`, `.m4a` | MV: `.rpgmvp` / `.rpgmvo` / `.rpgmvm`<br>MZ: `.png_` / `.ogg_` / `.m4a_` | Needs a key; target engine MV or MZ |
 
-- Decrypting a PNG with an empty key replaces the first 16 bytes of the encrypted header with the standard PNG header — no key needed. Audio decryption still requires a key.
+- Decrypting a PNG with an empty key replaces the first 16 bytes of the encrypted header with the standard PNG header; audio decryption still requires a key.
 - No previews are generated during processing; results go straight into the destination folder or ZIP, which keeps things fast and memory-light.
 
 ### Key detection
 
-The key is the hex string in the game's `System.json` (`encryptionKey` field, at least 32 hex characters). You can:
+The key is the hexadecimal string in the game's `System.json` (`encryptionKey` field, at least 32 hexadecimal characters). You can:
 
 - paste it yourself;
 - click **Detect System.json** and pick the file;
@@ -92,15 +92,15 @@ Petschko/RPG-Maker-MV-Decrypter (2016, original project)
 linfen0/RPG-Maker-MV-Decrypter-Remaster (community enhanced edition)
         │
         ▼
-nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS (author's NeutralinoJS desktop project, discontinued)
+nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS (author's NeutralinoJS desktop project, now in limited development)
         │
         ▼
 RPG Maker Asset Studio (this project, Solid + Tauri 2)
 ```
 
 - **[Petschko/RPG-Maker-MV-Decrypter](https://github.com/Petschko/RPG-Maker-MV-Decrypter)**: created by Peter Dragicevic in 2016 — the starting point of all algorithms here.
-- **[linfen0/RPG-Maker-MV-Decrypter-Remaster](https://github.com/linfen0/RPG-Maker-MV-Decrypter-Remaster)**: the community enhanced edition.
-- **[RPG-Maker-MV-Decrypter-NeutralinoJS](https://github.com/nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS)**: the author's own previous project, discontinued due to NeutralinoJS performance limits — the direct predecessor of this app.
+- **[linfen0/RPG-Maker-MV-Decrypter-Remaster](https://github.com/linfen0/RPG-Maker-MV-Decrypter-Remaster)**: the community enhanced edition of the original project.
+- **[RPG-Maker-MV-Decrypter-NeutralinoJS](https://github.com/nicknameadm/RPG-Maker-MV-Decrypter-NeutralinoJS)**: the author's own previous project, now in limited development (occasional maintenance only) due to NeutralinoJS performance and memory limits on large asset batches — the direct predecessor of this app.
 - Also thanks to the maintainers of **Tauri, Rust, Solid, TypeScript, Vite** and `tauri-plugin-dialog`, `zip-rs`, `walkdir`, `serde`, `hex`, `tempfile`, and other open-source projects.
 
 This is an independent community derivative, not an official release by Petschko or linfen0; upstream algorithm work is not claimed as original here. All sources and dependencies remain under their own licenses.
@@ -120,15 +120,15 @@ The first dependency install and first Rust build need internet; the built exe n
 
 Daily operations are the five launchers in the repository root — just double-click:
 
-| Launcher | What it does |
+| Launcher | Purpose |
 | --- | --- |
-| `安装依赖.bat` | Checks the Node.js / Rust toolchain, then runs `npm ci` + `cargo fetch` |
+| `安装依赖.bat` | Checks the Node.js / Rust toolchain, then runs `npm ci` + `cargo fetch --locked` |
 | `调试.bat` | Opens the Tauri desktop window for debugging, with frontend hot reload |
 | `测试.bat` | Runs Node boundary tests + Rust unit tests |
 | `构建.bat` | Auto-installs missing dependencies, runs the Node boundary tests, then builds the single-file EXE (Rust unit tests are run by `测试.bat`) |
 | `清理.bat` | Removes all regenerable outputs (`node_modules`, `dist`, `target`, …) |
 
-If you prefer the command line, the corresponding scripts are `scripts/install.ps1`, `debug.ps1`, `test.ps1`, `build.ps1`, and `cleanup.ps1`; for debugging you can also run `npm run dev:desktop` (`npm run dev` starts the frontend only — file dialogs and queues don't work in a plain browser).
+If you prefer the command line, the corresponding scripts are `scripts/install.ps1`, `scripts/debug.ps1`, `scripts/test.ps1`, `scripts/build.ps1`, and `scripts/cleanup.ps1`; for debugging you can also run `npm run dev:desktop` (`npm run dev` starts the frontend only — file dialogs and queues don't work in a plain browser).
 
 The build output is:
 
@@ -144,7 +144,7 @@ It's a single portable file, but the target machine needs WebView2 Runtime. The 
 
 ```text
 RPG Maker Asset Studio/
-├─ *.bat / scripts/           Five thin launchers and their PowerShell scripts
+├─ *.bat / scripts/           Five launchers and their PowerShell scripts
 ├─ src/                       Solid + TypeScript frontend
 │  ├─ App.tsx                 Page composition
 │  ├─ api.ts                  Tauri command / event wrappers
@@ -161,6 +161,7 @@ RPG Maker Asset Studio/
 │  └─ tauri.conf.json         Window, CSP, and build configuration
 ├─ tests/business.test.mjs    Frontend/backend boundary test
 ├─ tests/engineState.test.mjs Snapshot merger unit tests (frontend)
+├─ tests/version.test.mjs     Version consistency test
 └─ docs/                      Release notes, architecture and queue rules (Chinese)
 ```
 
