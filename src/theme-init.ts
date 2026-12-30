@@ -1,6 +1,7 @@
 try {
-  const theme = localStorage.getItem('rpgmaker-workshop:theme');
-  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+  if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.dataset.theme = 'dark';
+  }
 } catch {
-  // Storage can be unavailable in restricted WebViews; CSS still follows the system theme.
+  // matchMedia 不可用时仍由 CSS 跟随系统主题。
 }

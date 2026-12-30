@@ -3,27 +3,7 @@ import { createEffect, createMemo, createSignal, onSettled } from 'solid-js';
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type EffectiveTheme = 'light' | 'dark';
 
-const STORAGE_KEY = 'rpgmaker-workshop:theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
-
-function readPreference(): ThemePreference {
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === 'light' || stored === 'dark' || stored === 'system') return stored;
-  } catch {
-    // localStorage can be unavailable in restricted webviews; fall back to the system theme.
-  }
-  return 'system';
-}
-
-function persistPreference(preference: ThemePreference): void {
-  try {
-    if (preference === 'system') window.localStorage.removeItem(STORAGE_KEY);
-    else window.localStorage.setItem(STORAGE_KEY, preference);
-  } catch {
-    // Persistence is best-effort; the switch still works for this session.
-  }
-}
 
 function systemPrefersDark(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia(DARK_QUERY).matches;
@@ -40,15 +20,8 @@ function nextPreference(current: ThemePreference, systemDark: boolean): ThemePre
   return systemDark ? 'system' : 'light';
 }
 
-/** Applies a previously saved explicit theme before Solid renders, avoiding a flash of the wrong palette. */
-export function applyStoredTheme(): void {
-  const preference = readPreference();
-  if (preference === 'system') document.documentElement.removeAttribute('data-theme');
-  else document.documentElement.dataset.theme = preference;
-}
-
 export function useTheme() {
-  const [preference, setPreference] = createSignal<ThemePreference>(readPreference());
+  const [preference, setPreference] = createSignal<ThemePreference>('system');
   const [systemDark, setSystemDark] = createSignal<boolean>(systemPrefersDark());
 
   onSettled(() => {
@@ -75,7 +48,6 @@ export function useTheme() {
 
   const cycleTheme = () => {
     const next = nextPreference(preference(), systemDark());
-    persistPreference(next);
     setPreference(next);
   };
 
